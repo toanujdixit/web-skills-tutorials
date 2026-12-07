@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { ArrowUpRight, Bookmark, Sparkles } from "lucide-react";
 import type { RightSidebarConfig } from "@/types/tutorial";
-import PythonPlayground from "@/components/tutorial/PythonPlayground";
+import { HtmlPlaygroundTrigger } from "@/components/tutorial/HtmlPlayground";
+import PythonTableOfContents from "@/components/tutorial/PythonTableOfContents";
 
 interface RightSidebarProps extends RightSidebarConfig {
-  showPythonPlayground?: boolean;
+  showHtmlPlayground?: boolean;
+  showPythonTableOfContents?: boolean;
 }
 
 export default function RightSidebar({
@@ -12,13 +14,18 @@ export default function RightSidebar({
   relatedTopics = [],
   resources = [],
   promotion,
-  showPythonPlayground = false,
+  showHtmlPlayground = false,
+  showPythonTableOfContents = false,
 }: RightSidebarProps) {
   return (
     <aside
-      className={`tutorial-right-sidebar${showPythonPlayground ? " python-playground-sidebar" : ""}`}
-      aria-label={showPythonPlayground ? "Python playground" : "Additional lesson navigation"}
+      className="tutorial-right-sidebar"
+      aria-label="Additional lesson navigation"
     >
+      {showHtmlPlayground ? <HtmlPlaygroundTrigger /> : null}
+      {showPythonTableOfContents ? (
+        <PythonTableOfContents placement="sidebar" />
+      ) : null}
       {tableOfContents.length > 0 ? (
         <section className="right-sidebar-section">
           <h2>On this page</h2>
@@ -61,7 +68,6 @@ export default function RightSidebar({
           </Link>
         </section>
       ) : null}
-      {showPythonPlayground ? <PythonPlayground /> : null}
     </aside>
   );
 }

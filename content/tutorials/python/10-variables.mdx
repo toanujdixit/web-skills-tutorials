@@ -3,44 +3,46 @@ export const metadata = {
   description: "Learn how to create, name, assign, and use variables in Python.",
   subject: "Python",
   difficulty: "Beginner",
-  readingTime: "5 min read",
+  readingTime: "8 min read",
 };
-
-# Python Variables
 
 Variables are used to store data values. You can think of a variable as a named container that holds a value.
 
 In Python, you do not need to declare a variable before using it. A variable is created when you first assign a value to it.
 
+We use variables so that we can store a value once, give it a clear name, and use it again later.
+
 ## Creating Variables
 
 Use the assignment operator (`=`) to assign a value to a variable.
+
+**Syntax:**
+
+```python
+variable_name = value
+```
+
+- `variable_name` is the name you choose.
+- `=` stores the value on the right in the name on the left.
+- `value` is the data you want to keep.
+
+In the examples below, a `#` starts a **comment**. Python ignores it. In each example, the comment above a line explains it. The comment after a `print()` line shows what it displays.
 
 **Example:**
 
 In this example, `x` stores the number `121`, and `name` stores the text `"John"`.
 
-<div className="grid grid-cols-1 md:grid-cols-2 border rounded-md overflow-hidden">
-  <div className="p-4 md:border-r">
-    **Python code**
+```python
+# Store the number 121 in x
+x = 121
+# Store the text "John" in name (text in quotes is called a string)
+name = "John"
 
-    ```python
-    x = 121
-    name = "John"
-
-    print(x)
-    print(name)
-    ```
-  </div>
-  <div className="p-4">
-    **Output**
-
-    ```text
-    121
-    John
-    ```
-  </div>
-</div>
+# Display the value of x
+print(x)  # 121
+# Display the value of name, without the quotes
+print(name)  # John
+```
 
 ## Changing Variable Values
 
@@ -50,25 +52,15 @@ You can assign a new value to an existing variable. Python allows a variable to 
 
 Here, `x` first stores an integer. Later, it is assigned a string.
 
-<div className="grid grid-cols-1 md:grid-cols-2 border rounded-md overflow-hidden">
-  <div className="p-4 md:border-r">
-    **Python code**
+```python
+# Store the number 121 in x
+x = 121
+# Replace 121 with the string "hello"
+x = "hello"
 
-    ```python
-    x = 121
-    x = "hello"
-
-    print(x)
-    ```
-  </div>
-  <div className="p-4">
-    **Output**
-
-    ```text
-    hello
-    ```
-  </div>
-</div>
+# Display the latest value of x
+print(x)  # hello
+```
 
 Python automatically determines the data type from the value currently assigned to the variable. This is called **dynamic typing**.
 
@@ -78,32 +70,29 @@ Casting means converting a value from one data type to another. Python provides 
 
 **Example:**
 
-In this example, `str()` converts values to strings, while `float()` converts a number to a floating-point number.
+In this example, `str()` converts values to strings, `float()` converts a number to a floating-point number (a number with a decimal point), and `int()` converts text to an integer (a whole number).
 
-<div className="grid grid-cols-1 md:grid-cols-2 border rounded-md overflow-hidden">
-  <div className="p-4 md:border-r">
-    **Python code**
+```python
+# "hello" is already a string, so it stays the same
+x = str("hello")
+# Convert the number 3 to the string "3"
+y = str(3)
+# Convert the whole number 3 to 3.0
+z = float(3)
+# Convert the string "25" to the number 25
+a = int("25")
 
-    ```python
-    x = str("hello")
-    y = str(3)
-    z = float(3)
+# Display x
+print(x)  # hello
+# Display y (it looks like a number, but it is a string)
+print(y)  # 3
+# Display z
+print(z)  # 3.0
+# Display a
+print(a)  # 25
+```
 
-    print(x)
-    print(y)
-    print(z)
-    ```
-  </div>
-  <div className="p-4">
-    **Output**
-
-    ```text
-    hello
-    3
-    3.0
-    ```
-  </div>
-</div>
+**The three conversion functions:**
 
 - `str()` converts a value to a string.
 - `int()` converts a value to an integer when possible.
@@ -117,27 +106,17 @@ Use Python's `type()` function to find the data type of a value stored in a vari
 
 The `type()` function returns the data type of each variable.
 
-<div className="grid grid-cols-1 md:grid-cols-2 border rounded-md overflow-hidden">
-  <div className="p-4 md:border-r">
-    **Python code**
+```python
+# Store a whole number in x
+x = 121
+# Display the type of x (int means integer)
+print(type(x))  # <class 'int'>
 
-    ```python
-    x = 121
-    print(type(x))
-
-    name = "hello"
-    print(type(name))
-    ```
-  </div>
-  <div className="p-4">
-    **Output**
-
-    ```text
-    <class 'int'>
-    <class 'str'>
-    ```
-  </div>
-</div>
+# Store a string in name
+name = "hello"
+# Display the type of name (str means string)
+print(type(name))  # <class 'str'>
+```
 
 ## Single or Double Quotes
 
@@ -147,27 +126,17 @@ You can create a string using either single quotes (`'`) or double quotes (`"`).
 
 The variables below contain the same text, but use different types of quotation marks.
 
-<div className="grid grid-cols-1 md:grid-cols-2 border rounded-md overflow-hidden">
-  <div className="p-4 md:border-r">
-    **Python code**
+```python
+# A string in double quotes
+first = "hello"
+# The same string in single quotes
+second = 'hello'
 
-    ```python
-    first = "hello"
-    second = 'hello'
-
-    print(first)
-    print(second)
-    ```
-  </div>
-  <div className="p-4">
-    **Output**
-
-    ```text
-    hello
-    hello
-    ```
-  </div>
-</div>
+# Display first
+print(first)  # hello
+# Display second
+print(second)  # hello
+```
 
 ## Variable Names Are Case-Sensitive
 
@@ -177,27 +146,17 @@ Python variable names are case-sensitive. This means uppercase and lowercase let
 
 Here, `x` and `X` are two different variables.
 
-<div className="grid grid-cols-1 md:grid-cols-2 border rounded-md overflow-hidden">
-  <div className="p-4 md:border-r">
-    **Python code**
+```python
+# Lowercase x
+x = 10
+# Uppercase X is a different variable
+X = 20
 
-    ```python
-    x = 10
-    X = 20
-
-    print(x)
-    print(X)
-    ```
-  </div>
-  <div className="p-4">
-    **Output**
-
-    ```text
-    10
-    20
-    ```
-  </div>
-</div>
+# Display x
+print(x)  # 10
+# Display X
+print(X)  # 20
+```
 
 ## Rules for Naming Variables
 
@@ -215,11 +174,18 @@ Follow these rules when naming Python variables:
 The following are examples of valid variable names:
 
 ```python
+# Only letters
 myName = "Hello"
+# Different from myName, because case matters
 MyName = "Hello"
+# An underscore between words
 my_name = "Hello"
+# Starts with an underscore
 _myName = "Hello"
+# Has a number, but not at the start
 m2yName = "Hello"
+
+# These lines only store values, so they display nothing
 ```
 
 ### Invalid Variable Names
@@ -227,9 +193,14 @@ m2yName = "Hello"
 The following names are invalid because they break Python's naming rules:
 
 ```python
-2myName = "Hello"  # Cannot start with a number
-my-Name = "Hello"  # Hyphens are not allowed
-My Name = "Hello"  # Spaces are not allowed
+# SyntaxError: invalid decimal literal (starts with a number)
+2myName = "Hello"
+# SyntaxError: cannot assign to expression here. Maybe you meant '==' instead of '='? (a hyphen means minus)
+my-Name = "Hello"
+# SyntaxError: invalid syntax (has a space)
+My Name = "Hello"
+
+# A SyntaxError means Python cannot understand how the code is written
 ```
 
 **Tip:** Use descriptive names that explain what a variable stores. Python commonly uses `snake_case`, where words are written in lowercase and separated by underscores, such as `first_name` or `total_price`.
@@ -244,24 +215,13 @@ Python allows you to assign values to multiple variables in one statement.
 
 You can assign a different value to each variable in a single statement.
 
-<div className="grid grid-cols-1 md:grid-cols-2 border rounded-md overflow-hidden">
-  <div className="p-4 md:border-r">
-    **Python code**
+```python
+# Store 1 in a, 2 in b, and 3 in c, in that order
+a, b, c = 1, 2, 3
 
-    ```python
-    a, b, c = 1, 2, 3
-
-    print(a, b, c)
-    ```
-  </div>
-  <div className="p-4">
-    **Output**
-
-    ```text
-    1 2 3
-    ```
-  </div>
-</div>
+# Display all three values, separated by spaces
+print(a, b, c)  # 1 2 3
+```
 
 ### Assign the Same Value to Multiple Variables
 
@@ -269,24 +229,13 @@ You can assign a different value to each variable in a single statement.
 
 You can also assign the same value to multiple variables in one statement.
 
-<div className="grid grid-cols-1 md:grid-cols-2 border rounded-md overflow-hidden">
-  <div className="p-4 md:border-r">
-    **Python code**
+```python
+# Store 1 in all three variables
+a = b = c = 1
 
-    ```python
-    a = b = c = 1
-
-    print(a, b, c)
-    ```
-  </div>
-  <div className="p-4">
-    **Output**
-
-    ```text
-    1 1 1
-    ```
-  </div>
-</div>
+# Display all three values, separated by spaces
+print(a, b, c)  # 1 1 1
+```
 
 ## Output Variables
 
@@ -296,26 +245,17 @@ Use the `print()` function to display the value of a variable.
 
 When you pass multiple variables to `print()`, Python separates their values with a space by default.
 
-<div className="grid grid-cols-1 md:grid-cols-2 border rounded-md overflow-hidden">
-  <div className="p-4 md:border-r">
-    **Python code**
+```python
+# Store the first word
+x = "How"
+# Store the second word
+y = "are"
+# Store the third word
+z = "you"
 
-    ```python
-    x = "How"
-    y = "are"
-    z = "you"
-
-    print(x, y, z)
-    ```
-  </div>
-  <div className="p-4">
-    **Output**
-
-    ```text
-    How are you
-    ```
-  </div>
-</div>
+# print() adds a space between the values
+print(x, y, z)  # How are you
+```
 
 ### Combining Variables with the `+` Operator
 
@@ -325,122 +265,86 @@ You can use the `+` operator to join strings or add numbers.
 
 The `+` operator joins strings together. This is called **string concatenation**.
 
-<div className="grid grid-cols-1 md:grid-cols-2 border rounded-md overflow-hidden">
-  <div className="p-4 md:border-r">
-    **Python code**
+```python
+# Store "How" followed by a space
+x = "How "
+# Store "are" followed by a space
+y = "are "
+# Store the last word
+z = "you"
 
-    ```python
-    x = "How "
-    y = "are "
-    z = "you"
-
-    print(x + y + z)
-    ```
-  </div>
-  <div className="p-4">
-    **Output**
-
-    ```text
-    How are you
-    ```
-  </div>
-</div>
+# Join the strings (+ adds no spaces of its own)
+print(x + y + z)  # How are you
+```
 
 **Example: Adding numbers**
 
 When used with numbers, the `+` operator performs addition.
 
-<div className="grid grid-cols-1 md:grid-cols-2 border rounded-md overflow-hidden">
-  <div className="p-4 md:border-r">
-    **Python code**
+```python
+# Store the number 5
+x = 5
+# Store the number 6
+y = 6
 
-    ```python
-    x = 5
-    y = 6
-
-    print(x + y)
-    ```
-  </div>
-  <div className="p-4">
-    **Output**
-
-    ```text
-    11
-    ```
-  </div>
-</div>
+# Add the two numbers
+print(x + y)  # 11
+```
 
 **Important:** You cannot use `+` to directly combine a number and a string. Python raises a `TypeError` because these values have different data types.
 
 **Example:**
 
-<div className="grid grid-cols-1 md:grid-cols-2 border rounded-md overflow-hidden">
-  <div className="p-4 md:border-r">
-    **Python code**
+```python
+# Store a number
+x = 5
+# Store a string
+y = "Hello"
 
-    ```python
-    x = 5
-    y = "Hello"
-
-    print(x + y)
-    ```
-  </div>
-  <div className="p-4">
-    **Output**
-
-    ```text
-    TypeError: unsupported operand type(s) for +: 'int' and 'str'
-    ```
-  </div>
-</div>
+# Python cannot add a number and a string, so it stops with an error
+print(x + y)  # TypeError: unsupported operand type(s) for +: 'int' and 'str'
+```
 
 To combine them, convert the number to a string first.
 
 **Example: Converting a number to a string**
 
-<div className="grid grid-cols-1 md:grid-cols-2 border rounded-md overflow-hidden">
-  <div className="p-4 md:border-r">
-    **Python code**
+```python
+# Store a number
+x = 5
+# Store a string
+y = "Hello"
 
-    ```python
-    x = 5
-    y = "Hello"
-
-    print(str(x) + y)
-    ```
-  </div>
-  <div className="p-4">
-    **Output**
-
-    ```text
-    5Hello
-    ```
-  </div>
-</div>
+# Convert 5 to a string, then join the two strings
+print(str(x) + y)  # 5Hello
+```
 
 You can also pass both values as separate arguments to `print()`.
 
 **Example:**
 
-<div className="grid grid-cols-1 md:grid-cols-2 border rounded-md overflow-hidden">
-  <div className="p-4 md:border-r">
-    **Python code**
+```python
+# Store a number
+x = 5
+# Store a string
+y = "Hello"
 
-    ```python
-    x = 5
-    y = "Hello"
+# Display both values with a space between them, no conversion needed
+print(x, y)  # 5 Hello
+```
 
-    print(x, y)
-    ```
-  </div>
-  <div className="p-4">
-    **Output**
+## Exercise
 
-    ```text
-    5 Hello
-    ```
-  </div>
-</div>
+Create three variables: `item` with the value `"Notebook"`, `price` with the value `40`, and `quantity` with the value `3`. Store the total cost in a variable named `total`. Then display the item and the total.
+
+Your output should be:
+
+```text
+Notebook
+Total: 120
+```
+
+**Hint:** Use `*` to multiply two numbers. Pass `"Total:"` and `total` to `print()`, separated by a comma.
 
 ## Quick Tips
 

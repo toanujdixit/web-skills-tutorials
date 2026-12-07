@@ -29,6 +29,29 @@ function isCodeLabel(children: ReactNode) {
   );
 }
 
+function getTextContent(children: ReactNode): string {
+  if (typeof children === "string" || typeof children === "number") {
+    return String(children);
+  }
+  if (Array.isArray(children)) {
+    return children.map(getTextContent).join("");
+  }
+  if (isValidElement<{ children?: ReactNode }>(children)) {
+    return getTextContent(children.props.children);
+  }
+  return "";
+}
+
+function createHeadingId(value: string) {
+  return value
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[`'"]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
 const components: MDXComponents = {
   LearningViz,
   PythonPlayground,
@@ -94,6 +117,29 @@ const components: MDXComponents = {
     />
   ),
 };
+
+export function createPythonMdxComponents(pathname: string): MDXComponents {
+  const routeId = createHeadingId(pathname) || "python";
+  const occurrences = new Map<string, number>();
+
+  return {
+    h2: ({ children, className, ...props }) => {
+      const baseId = `${routeId}-${createHeadingId(getTextContent(children)) || "section"}`;
+      const occurrence = occurrences.get(baseId) ?? 0;
+      occurrences.set(baseId, occurrence + 1);
+
+      return (
+        <h2
+          className={["mdx-subheading", className].filter(Boolean).join(" ")}
+          id={occurrence === 0 ? baseId : `${baseId}-${occurrence + 1}`}
+          {...props}
+        >
+          {children}
+        </h2>
+      );
+    },
+  };
+}
 
 export function useMDXComponents(): MDXComponents {
   return components;

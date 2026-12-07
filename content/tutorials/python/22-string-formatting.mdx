@@ -1,0 +1,308 @@
+export const metadata = {
+  title: "Python String Formatting",
+  description: "Learn Python string formatting with f-strings, format specifiers for numbers, alignment and padding, and the format() method.",
+  subject: "Python",
+  difficulty: "Beginner",
+  readingTime: "8 min",
+};
+
+
+**String formatting** lets you place values inside text. It is useful when a message contains names, numbers, prices, or calculated results.
+
+This lesson builds on **Python Strings**.
+
+## Why Use Formatting?
+
+Joining text and numbers with `+` requires converting each number with `str()`. An f-string does the conversion for you and is easier to read.
+
+**Python code**
+
+```python
+name = "Riya"
+age = 18
+
+print("Name: " + name + ", Age: " + str(age))
+print(f"Name: {name}, Age: {age}")
+```
+
+**Output**
+
+```text
+Name: Riya, Age: 18
+Name: Riya, Age: 18
+```
+
+## F-Strings
+
+An **f-string** has the letter `f` before the opening quotation mark. Put variables or expressions inside curly braces `{}`. F-strings are available in Python 3.6 and later.
+
+**Python code**
+
+```python
+name = "Riya"
+course = "Python"
+
+print(f"{name} is learning {course}.")
+```
+
+**Output**
+
+```text
+Riya is learning Python.
+```
+
+If you leave out the `f`, the braces are printed as ordinary text.
+
+### Expressions and Method Calls
+
+**Python code**
+
+```python
+length = 8
+width = 5
+city = "jaipur"
+
+print(f"Area: {length * width}")
+print(f"City: {city.title()}")
+```
+
+**Output**
+
+```text
+Area: 40
+City: Jaipur
+```
+
+Keep expressions short. Calculate complex values in a variable first.
+
+### Showing Names with Values
+
+Adding `=` after an expression prints both the expression and its value. This is handy for debugging (Python 3.8 and later).
+
+**Python code**
+
+```python
+score = 92
+
+print(f"{score=}")
+```
+
+**Output**
+
+```text
+score=92
+```
+
+### Printing Curly Braces
+
+Double a brace to print it literally.
+
+**Python code**
+
+```python
+value = 10
+
+print(f"{{value}} is {value}")
+```
+
+**Output**
+
+```text
+{value} is 10
+```
+
+## Formatting Numbers
+
+Add a **format specifier** after a colon inside the braces.
+
+```python
+f"{value:specifier}"
+```
+
+### Decimal Places
+
+`.2f` shows two digits after the decimal point.
+
+**Python code**
+
+```python
+price = 149.5
+pi = 3.14159
+
+print(f"Price: ₹{price:.2f}")
+print(f"Pi: {pi:.3f}")
+```
+
+**Output**
+
+```text
+Price: ₹149.50
+Pi: 3.142
+```
+
+Formatting changes only how the value is displayed. The variable keeps its original value.
+
+### Thousands Separators and Percentages
+
+`,` groups digits in thousands. `%` multiplies by 100 and adds a percent sign.
+
+**Python code**
+
+```python
+population = 1234567
+ratio = 0.875
+
+print(f"{population:,}")
+print(f"{ratio:.1%}")
+```
+
+**Output**
+
+```text
+1,234,567
+87.5%
+```
+
+The `,` option uses groups of three digits, not the Indian lakh and crore grouping.
+
+### Leading Zeros
+
+**Python code**
+
+```python
+roll_number = 7
+
+print(f"{roll_number:03d}")
+```
+
+**Output**
+
+```text
+007
+```
+
+## Alignment and Padding
+
+Give a width to reserve space for a value. Use `<` to align left, `>` to align right, and `^` to center.
+
+**Python code**
+
+```python
+word = "Hi"
+
+print(f"|{word:<6}|")
+print(f"|{word:>6}|")
+print(f"|{word:^6}|")
+print(f"|{word:*^6}|")
+```
+
+**Output**
+
+```text
+|Hi    |
+|    Hi|
+|  Hi  |
+|**Hi**|
+```
+
+A character placed before the alignment symbol, such as `*`, is used as padding.
+
+### Building a Simple Table
+
+**Python code**
+
+```python
+students = [("Riya", 95), ("Aarav", 88)]
+
+print(f"{'Name':<8}{'Score':>5}")
+for name, score in students:
+    print(f"{name:<8}{score:>5}")
+```
+
+**Output**
+
+```text
+Name    Score
+Riya       95
+Aarav      88
+```
+
+## The format() Method
+
+The `format()` method uses `{}` as placeholders and receives the values as arguments.
+
+**Python code**
+
+```python
+print("Student: {}, Score: {}".format("Aarav", 92))
+print("{1} comes before {0}".format("B", "A"))
+print("{name} scored {marks} marks.".format(name="Aarav", marks=92))
+```
+
+**Output**
+
+```text
+Student: Aarav, Score: 92
+A comes before B
+Aarav scored 92 marks.
+```
+
+Format specifiers work here too.
+
+**Python code**
+
+```python
+template = "Total: ₹{amount:.2f}"
+
+print(template.format(amount=250))
+print(template.format(amount=99.9))
+```
+
+**Output**
+
+```text
+Total: ₹250.00
+Total: ₹99.90
+```
+
+`format()` is useful when one template is stored separately and reused.
+
+## The % Operator
+
+Older code often uses `%` formatting. You should recognize it, but prefer f-strings in new code.
+
+**Python code**
+
+```python
+name = "Riya"
+score = 95
+
+print("%s scored %d" % (name, score))
+```
+
+**Output**
+
+```text
+Riya scored 95
+```
+
+## Common Mistakes
+
+| Mistake | Result | Fix |
+| --- | --- | --- |
+| `"Hi {name}"` | Prints the braces as text | Add `f` before the quote |
+| `f"{price:.2f}"` when `price` is a string | Raises `ValueError` | Convert with `float(price)` |
+| Fewer values than `{}` placeholders in `format()` | Raises `IndexError` | Pass one value for each placeholder |
+
+## Practice Exercises
+
+1. Print your name and age in one sentence using an f-string.
+2. Display `1500000.5` with thousands separators and two decimal places.
+3. Print a two-column table of three products and their prices.
+
+## Key Points
+
+- F-strings are usually the clearest choice for new code.
+- Format specifiers follow a colon inside the braces.
+- `<`, `>`, and `^` control alignment.
+- Use `format()` for reusable templates.

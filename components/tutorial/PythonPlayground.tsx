@@ -1,11 +1,15 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import CodeMirror from "@uiw/react-codemirror";
 import { python } from "@codemirror/lang-python";
-import { ChevronDown } from "lucide-react";
+import { Play, X } from "lucide-react";
 import type { PyodideInterface } from "pyodide";
 import type { PyProxy } from "pyodide/ffi";
+import {
+  PYTHON_PLAYGROUND_OPEN_EVENT,
+  type PythonPlaygroundOpenDetail,
+} from "./python-playground-events";
 
 type LoadPyodide = typeof import("pyodide").loadPyodide;
 
@@ -53,9 +57,10 @@ export default function PythonPlayground() {
   const [output, setOutput] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "running">("idle");
   const [hasError, setHasError] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
   const pyodideRef = useRef<Promise<PyodideInterface> | null>(null);
 
-  async function runCode() {
+  const runCode = useCallback(async (source: string) => {
     setStatus("loading");
     setOutput("");
     setHasError(false);
@@ -86,7 +91,7 @@ _playground_original_stdout, _playground_original_stderr = sys.stdout, sys.stder
 _playground_failed = False
 sys.stdout = sys.stderr = _playground_output
 try:
-    exec(compile(${JSON.stringify(code)}, "<playground>", "exec"), {"__name__": "__main__"})
+    exec(compile(${JSON.stringify(source)}, "<playground>", "exec"), {"__name__": "__main__"})
 except BaseException:
     _playground_failed = True
     traceback.print_exc()
@@ -120,7 +125,30 @@ finally:
     } finally {
       setStatus("idle");
     }
-  }
+  }, []);
+
+  useEffect(() => {
+    function handleOpen(event: Event) {
+      const { code: nextCode } = (
+        event as CustomEvent<PythonPlaygroundOpenDetail>
+      ).detail;
+      setCode(nextCode);
+      setOutput("");
+      setHasError(false);
+      setIsOpen(true);
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setIsOpen(false);
+    }
+
+    window.addEventListener(PYTHON_PLAYGROUND_OPEN_EVENT, handleOpen);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener(PYTHON_PLAYGROUND_OPEN_EVENT, handleOpen);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [runCode]);
 
   function reset() {
     setCode(initialCode);
@@ -129,44 +157,86 @@ finally:
   }
 
   return (
-    <details className="python-playground" open>
-      <summary className="python-playground-summary">
-        <span>Try it</span>
-        <ChevronDown aria-hidden="true" size={18} />
-      </summary>
-      <div className="python-playground-content">
-        <div className="python-playground-editor">
-          <div className="python-playground-toolbar">Python Demo</div>
-          <CodeMirror
-            aria-label="Python code editor"
-            extensions={editorExtensions}
-            height="230px"
-            onChange={setCode}
-            value={code}
+    <div className="python-playground">
+      <button
+        className="python-playground-trigger"
+        type="button"
+        onClick={() => {
+          setIsOpen(true);
+        }}
+        aria-expanded={isOpen}
+        aria-controls="python-playground-drawer"
+      >
+        <Play aria-hidden="true" size={14} fill="currentColor" />
+        Try it
+      </button>
+      {isOpen ? (
+        <>
+          <button
+            className="python-playground-backdrop"
+            type="button"
+            onClick={() => setIsOpen(false)}
+            aria-label="Close Python playground"
           />
-        </div>
-        <div className="python-playground-result">
-          <div className="python-playground-controls">
-            <button
-              type="button"
-              onClick={runCode}
-              disabled={status !== "idle"}
-            >
-              {status === "loading" ? "Loading..." : status === "running" ? "Running..." : "Run"}
-            </button>
-            <button type="button" onClick={reset} disabled={status !== "idle"}>
-              Reset
-            </button>
-          </div>
-          <pre
-            className={hasError ? "has-error" : ""}
-            aria-label="Program output"
-            aria-live="polite"
+          <aside
+            id="python-playground-drawer"
+            className="python-playground-drawer is-right"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Python playground"
           >
-            {output}
-          </pre>
-        </div>
-      </div>
-    </details>
+            <div className="python-playground-drawer-heading">
+              <h2>Try it</h2>
+              <button
+                type="button"
+                onClick={() => setIsOpen(false)}
+                aria-label="Close Python playground"
+              >
+                <X aria-hidden="true" size={18} />
+              </button>
+            </div>
+            <div className="python-playground-editor">
+              <div className="python-playground-toolbar">Python Editor</div>
+              <CodeMirror
+                aria-label="Python code editor"
+                extensions={editorExtensions}
+                height="230px"
+                onChange={setCode}
+                value={code}
+              />
+            </div>
+            <div className="python-playground-result">
+              <div className="python-playground-controls">
+                <button
+                  type="button"
+                  onClick={() => void runCode(code)}
+                  disabled={status !== "idle"}
+                >
+                  {status === "loading"
+                    ? "Loading..."
+                    : status === "running"
+                      ? "Running..."
+                      : "Run"}
+                </button>
+                <button
+                  type="button"
+                  onClick={reset}
+                  disabled={status !== "idle"}
+                >
+                  Reset
+                </button>
+              </div>
+              <pre
+                className={hasError ? "has-error" : ""}
+                aria-label="Program output"
+                aria-live="polite"
+              >
+                {output}
+              </pre>
+            </div>
+          </aside>
+        </>
+      ) : null}
+    </div>
   );
 }

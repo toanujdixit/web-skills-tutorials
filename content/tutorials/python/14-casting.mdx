@@ -1,0 +1,145 @@
+export const metadata = {
+  title: "Casting",
+  description: "Learn how to convert values between Python data types using int(), float(), str(), and bool().",
+  subject: "Python",
+  difficulty: "Beginner",
+  readingTime: "4 min read",
+};
+
+## What is Casting?
+
+**Casting** means converting a value from one data type to another.
+
+For example, you can convert an integer into a float, or a number into a string.
+
+Python provides built-in functions such as `int()`, `float()`, `str()`, and `bool()` to perform casting.
+
+## 1. Convert Integer to Float
+
+Use `float()` to convert an integer into a floating-point number.
+
+```python
+x = 10
+y = float(x)
+
+print(y)  # 10.0
+```
+
+## 2. Convert Float to Integer
+
+Use `int()` to convert a float into an integer.
+
+The decimal part is removed. Python does not round the number.
+
+```python
+x = 10.8
+y = int(x)
+
+print(y)  # 10
+```
+
+For negative numbers, `int()` also removes the decimal part toward zero:
+
+```python
+print(int(-10.8))  # -10
+```
+
+## 3. Convert Integer to String
+
+Use `str()` to convert a number into a string.
+
+```python
+x = 100
+y = str(x)
+
+print(y)       # 100
+print(type(y)) # <class 'str'>
+```
+
+This is useful when you want to combine a number with text.
+
+```python
+age = 25
+print("My age is " + str(age))  # My age is 25
+```
+
+## 4. Convert String to Integer
+
+Use `int()` to convert a string containing a whole number into an integer.
+
+```python
+x = "250"
+y = int(x)
+
+print(y + 50)  # 300
+```
+
+The string must contain a valid integer. For example, `int("10.5")` causes a `ValueError`.
+
+## 5. Convert String to Float
+
+Use `float()` to convert a string containing a number into a float.
+
+```python
+x = "10.5"
+y = float(x)
+
+print(y)  # 10.5
+```
+
+## 6. Convert Float to String
+
+Use `str()` to convert a float into a string.
+
+```python
+price = 99.5
+value = str(price)
+
+print(value)       # 99.5
+print(type(value)) # <class 'str'>
+```
+
+## 7. Convert a Value to Boolean
+
+Use `bool()` to convert a value into `True` or `False`.
+
+```python
+print(bool(1))       # True
+print(bool(0))       # False
+print(bool("Hello")) # True
+print(bool(""))      # False
+```
+
+In Python, values such as `0`, `""`, `None`, and empty collections are considered `False`. Most other values are considered `True`.
+
+## Important: Invalid Conversions
+
+Not every value can be converted to every data type.
+
+For example, converting text that is not a valid number causes a `ValueError`.
+
+```python
+x = "hello"
+y = int(x)  # ValueError
+```
+
+Also, `int()` cannot directly convert a decimal string:
+
+```python
+x = "10.5"
+# int(x) causes a ValueError
+print(int(float(x)))  # 10
+```
+
+## Quick Reference
+
+| Function | Purpose | Example | Result |
+|---|---|---|---|
+| `int()` | Convert to integer | `int(5.8)` | `5` |
+| `float()` | Convert to float | `float(5)` | `5.0` |
+| `str()` | Convert to string | `str(25)` | `"25"` |
+| `bool()` | Convert to boolean | `bool(0)` | `False` |
+
+## What's Next?
+
+Learn about [Python Data Types](/python/python-data-types) to understand the different types of values Python supports.

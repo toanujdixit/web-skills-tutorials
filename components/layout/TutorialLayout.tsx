@@ -4,6 +4,8 @@ import SiteHeader from "./SiteHeader";
 import TechnologyNavigation from "./TechnologyNavigation";
 import TutorialSidebar from "./TutorialSidebar";
 import RightSidebar from "./RightSidebar";
+import PythonPlayground from "@/components/tutorial/PythonPlayground";
+import HtmlPlayground from "@/components/tutorial/HtmlPlayground";
 
 interface TutorialLayoutProps {
   subject: SubjectConfig;
@@ -15,6 +17,7 @@ export default function TutorialLayout({
   children,
 }: TutorialLayoutProps) {
   const showPythonPlayground = subject.slug === "python";
+  const showHtmlPlayground = subject.slug === "html";
   const rightSidebar = subject.rightSidebar;
 
   return (
@@ -24,18 +27,20 @@ export default function TutorialLayout({
       <div
         className={[
           "tutorial-workspace",
-          !rightSidebar && !showPythonPlayground ? " without-right-sidebar" : "",
-          showPythonPlayground ? " has-python-playground" : "",
+          !rightSidebar ? " without-right-sidebar" : "",
         ].join("")}
       >
         <TutorialSidebar subject={subject} />
         {children}
-        {rightSidebar || showPythonPlayground ? (
+        {rightSidebar ? (
           <RightSidebar
-            {...(rightSidebar ?? {})}
-            showPythonPlayground={showPythonPlayground}
+            {...rightSidebar}
+            showHtmlPlayground={showHtmlPlayground}
+            showPythonTableOfContents={showPythonPlayground}
           />
         ) : null}
+        {showPythonPlayground ? <PythonPlayground /> : null}
+        {showHtmlPlayground ? <HtmlPlayground /> : null}
       </div>
     </div>
   );

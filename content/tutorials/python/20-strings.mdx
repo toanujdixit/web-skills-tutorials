@@ -1,0 +1,785 @@
+export const metadata = {
+  title: "Python Strings",
+  description: "Learn Python strings, indexing, slicing, escape sequences, concatenation, and commonly used string methods.",
+  subject: "Python",
+  difficulty: "Beginner",
+  readingTime: "15 min",
+};
+
+
+A **string** is a sequence of characters used to store text. Names, messages, email addresses, and sentences are all examples of string data.
+
+Python provides many ways to create, access, search, combine, and transform strings. Placing values neatly inside text is covered in the next lesson, **String Formatting**.
+
+## Creating Strings
+
+You can create a string by placing text inside single quotes (`'`) or double quotes (`"`). Both forms work in the same way.
+
+**Python code**
+
+```python
+first_name = 'Riya'
+message = "Welcome to Python"
+
+print(first_name)
+print(message)
+print(type(message))
+```
+
+**Output**
+
+```text
+Riya
+Welcome to Python
+<class 'str'>
+```
+
+The `str` type represents string values in Python.
+
+### Quotes Inside a String
+
+Choose the outer quotation mark so that it does not conflict with a quotation mark inside the text.
+
+**Python code**
+
+```python
+print("That's a useful idea.")
+print('The message says "Hello!"')
+```
+
+**Output**
+
+```text
+That's a useful idea.
+The message says "Hello!"
+```
+
+### Multiline Strings
+
+Use three single quotes or three double quotes to create a string that spans multiple lines.
+
+**Python code**
+
+```python
+notice = """Class Schedule
+Python: 9:00 AM
+Web Development: 11:00 AM
+Data Science: 2:00 PM"""
+
+print(notice)
+```
+
+**Output**
+
+```text
+Class Schedule
+Python: 9:00 AM
+Web Development: 11:00 AM
+Data Science: 2:00 PM
+```
+
+The line breaks inside the triple-quoted string are part of the string.
+
+> Triple-quoted strings are also used for documentation strings (docstrings). They are not comments.
+
+### Strings from User Input
+
+The `input()` function always returns a string, even when the user types digits. Convert the value before doing arithmetic.
+
+```python
+age_text = input("Enter your age: ")  # for example, "18"
+age = int(age_text)
+
+print(age + 1)
+```
+
+`int()` raises a `ValueError` if the text is not a valid whole number.
+
+## Strings as Sequences
+
+A Python string is a sequence of Unicode characters. You can access individual characters by position, loop through them, and count them.
+
+Python does not have a separate character data type. A single character is simply a string of length one.
+
+### Indexing
+
+Each character has an index, and counting starts from `0`. Negative indexes count from the end, so `-1` is the last character.
+
+| Character | P | Y | T | H | O | N |
+| --- | --- | --- | --- | --- | --- | --- |
+| Index | 0 | 1 | 2 | 3 | 4 | 5 |
+| Negative index | -6 | -5 | -4 | -3 | -2 | -1 |
+
+**Python code**
+
+```python
+language = "PYTHON"
+
+print(language[0])
+print(language[3])
+print(language[-1])
+print(language[-5])
+```
+
+**Output**
+
+```text
+P
+H
+N
+Y
+```
+
+Trying to access an index that does not exist, such as `language[10]`, raises an `IndexError`.
+
+### Looping Through a String
+
+A `for` loop visits each character one at a time.
+
+**Python code**
+
+```python
+word = "CODE"
+
+for letter in word:
+    print(letter)
+```
+
+**Output**
+
+```text
+C
+O
+D
+E
+```
+
+### Finding the Length
+
+Use the built-in `len()` function to count characters. Spaces and punctuation are counted too.
+
+**Python code**
+
+```python
+print(len("Python"))
+print(len("Learn Python!"))
+```
+
+**Output**
+
+```text
+6
+13
+```
+
+### Checking Whether Text Exists
+
+The `in` operator checks whether some text is present in a string, and `not in` checks that it is absent. Both return `True` or `False`.
+
+**Python code**
+
+```python
+sentence = "Practice makes progress."
+
+print("progress" in sentence)
+print("Python" in sentence)
+print("Python" not in sentence)
+```
+
+**Output**
+
+```text
+True
+False
+True
+```
+
+You can use these operators in an `if` statement.
+
+**Python code**
+
+```python
+email = "student@example.com"
+
+if "@" in email:
+    print("The email contains an @ symbol.")
+```
+
+**Output**
+
+```text
+The email contains an @ symbol.
+```
+
+These checks are case-sensitive: `"python" in "Python"` is `False`.
+
+## String Slicing
+
+**Slicing** extracts a portion of a string.
+
+```python
+string[start:end:step]
+```
+
+- `start` is the index where the slice begins (included).
+- `end` is the index where the slice stops (not included).
+- `step` is how far to move each time. It is optional and defaults to `1`.
+
+**Python code**
+
+```python
+course = "JAVASCRIPT"
+
+print(course[0:4])
+print(course[4:10])
+print(course[:4])
+print(course[4:])
+```
+
+**Output**
+
+```text
+JAVA
+SCRIPT
+JAVA
+SCRIPT
+```
+
+Leaving out `start` or `end` means "go as far as possible" on that side.
+
+### Negative Indexes in Slices
+
+**Python code**
+
+```python
+filename = "lesson.py"
+
+print(filename[-2:])
+print(filename[:-3])
+```
+
+**Output**
+
+```text
+py
+lesson
+```
+
+### Using a Step
+
+A step of `2` selects every second character. A negative step moves backwards, so `[::-1]` reverses a string.
+
+**Python code**
+
+```python
+word = "ABCDEFGHIJ"
+
+print(word[::2])
+print(word[1::2])
+print(word[::-1])
+```
+
+**Output**
+
+```text
+ACEGI
+BDFHJ
+JIHGFEDCBA
+```
+
+With a negative step, an omitted `start` means the end of the string, and an omitted `end` means continue past the first character.
+
+### Out-of-Range Slices
+
+Unlike indexing, slicing does not raise an error when a position is out of range.
+
+**Python code**
+
+```python
+word = "CODE"
+
+print(word[1:100])
+print(word[10:] == "")
+```
+
+**Output**
+
+```text
+ODE
+True
+```
+
+## Strings Are Immutable
+
+Python strings are **immutable**: once created, a string cannot be changed. Assigning to a position raises a `TypeError`.
+
+```python
+word = "Cat"
+word[0] = "B"  # TypeError
+```
+
+Instead, build a new string.
+
+**Python code**
+
+```python
+word = "Cat"
+new_word = "B" + word[1:]
+
+print(word)
+print(new_word)
+```
+
+**Output**
+
+```text
+Cat
+Bat
+```
+
+For the same reason, string methods never change the original string. Store the returned value if you want to use it later.
+
+## Transforming Strings
+
+### Changing Case
+
+**Python code**
+
+```python
+message = "Learn Python"
+
+print(message.upper())
+print(message.lower())
+print(message)
+```
+
+**Output**
+
+```text
+LEARN PYTHON
+learn python
+Learn Python
+```
+
+To compare text while ignoring case, apply `casefold()` to both sides.
+
+**Python code**
+
+```python
+answer = "YES"
+
+print(answer.casefold() == "yes".casefold())
+```
+
+**Output**
+
+```text
+True
+```
+
+### Removing Extra Whitespace
+
+`strip()` removes whitespace from both ends, `lstrip()` from the left, and `rstrip()` from the right. Spaces between words are kept.
+
+**Python code**
+
+```python
+name = "   Riya Sharma   "
+
+print(repr(name.strip()))
+print(repr(name.lstrip()))
+print(repr(name.rstrip()))
+```
+
+**Output**
+
+```text
+'Riya Sharma'
+'Riya Sharma   '
+'   Riya Sharma'
+```
+
+`repr()` shows the quotes, which makes leading and trailing spaces visible.
+
+### Removing a Prefix or Suffix
+
+Use `removeprefix()` and `removesuffix()` (Python 3.9 and later) to remove exact text from the start or end.
+
+**Python code**
+
+```python
+filename = "report.txt"
+
+print(filename.removesuffix(".txt"))
+print(filename.rstrip(".txt"))
+```
+
+**Output**
+
+```text
+report
+repor
+```
+
+The second result is a common surprise. `rstrip(".txt")` does not remove the text `.txt`. It removes any of the characters `.`, `t`, and `x` from the end.
+
+### Replacing Text
+
+`replace(old, new)` replaces every match. An optional third value limits the number of replacements.
+
+**Python code**
+
+```python
+text = "red, red, blue, red"
+
+print(text.replace("red", "green"))
+print(text.replace("red", "green", 2))
+```
+
+**Output**
+
+```text
+green, green, blue, green
+green, green, blue, red
+```
+
+## Splitting and Combining Strings
+
+### Splitting
+
+`split()` divides a string into a list. With no argument, it splits at any run of whitespace. You can also give a separator.
+
+**Python code**
+
+```python
+subjects = "Python   HTML CSS"
+record = "Riya,18,Jaipur"
+
+print(subjects.split())
+print(record.split(","))
+```
+
+**Output**
+
+```text
+['Python', 'HTML', 'CSS']
+['Riya', '18', 'Jaipur']
+```
+
+### Joining
+
+`join()` combines the items of an iterable into one string. The string you call it on becomes the separator.
+
+**Python code**
+
+```python
+languages = ["Python", "JavaScript", "Java"]
+
+print(" | ".join(languages))
+```
+
+**Output**
+
+```text
+Python | JavaScript | Java
+```
+
+Every item must be a string. Convert other values first.
+
+**Python code**
+
+```python
+marks = [85, 92, 78]
+
+print(", ".join(str(mark) for mark in marks))
+```
+
+**Output**
+
+```text
+85, 92, 78
+```
+
+### Concatenation and Repetition
+
+The `+` operator joins strings, and `+=` appends to a variable. Neither adds spaces automatically. The `*` operator repeats a string.
+
+**Python code**
+
+```python
+message = "Good" + " " + "Morning"
+message += "!"
+
+print(message)
+print("-" * 10)
+```
+
+**Output**
+
+```text
+Good Morning!
+----------
+```
+
+You cannot concatenate a string and a number directly: `"Age: " + 20` raises a `TypeError`. Convert the number with `str()`, or use an f-string (see **String Formatting**).
+
+**Python code**
+
+```python
+age = 20
+
+print("Age: " + str(age))
+```
+
+**Output**
+
+```text
+Age: 20
+```
+
+When combining many pieces, `join()` is usually more efficient than using `+=` repeatedly in a loop.
+
+## Escape Characters
+
+An **escape sequence** starts with a backslash (`\`) and represents a character that is hard to type directly.
+
+| Escape sequence | Meaning |
+| --- | --- |
+| `\'` | Single quotation mark |
+| `\"` | Double quotation mark |
+| `\\` | Backslash |
+| `\n` | New line |
+| `\t` | Horizontal tab |
+| `\r` | Carriage return |
+| `\b` | Backspace |
+| `\f` | Form feed |
+
+### Escaping Quotes
+
+**Python code**
+
+```python
+print("She said, \"Python is easy to read.\"")
+print('It\'s time to practice.')
+```
+
+**Output**
+
+```text
+She said, "Python is easy to read."
+It's time to practice.
+```
+
+### New Line and Tab
+
+**Python code**
+
+```python
+print("Python\nJavaScript")
+print("Name\tScore")
+print("Riya\t95")
+```
+
+**Output**
+
+```text
+Python
+JavaScript
+Name    Score
+Riya    95
+```
+
+The width of a tab depends on where the text is displayed. To line up columns reliably, see alignment in **String Formatting**.
+
+### Backslashes and Raw Strings
+
+Use `\\` for a single backslash. Alternatively, put `r` before the opening quote to create a **raw string**, where backslashes are treated as ordinary characters. Raw strings are useful for Windows paths and regular expressions.
+
+**Python code**
+
+```python
+print("C:\\Users\\Riya\\Documents")
+print(r"C:\Users\Riya\Documents")
+```
+
+**Output**
+
+```text
+C:\Users\Riya\Documents
+C:\Users\Riya\Documents
+```
+
+A raw string cannot end with an odd number of backslashes.
+
+## Searching and Checking Strings
+
+### Counting and Finding
+
+`count()` counts non-overlapping matches. `find()` returns the index of the first match, or `-1` if there is none. `index()` works like `find()` but raises a `ValueError` instead.
+
+**Python code**
+
+```python
+text = "Learn Python step by step"
+
+print(text.count("step"))
+print(text.find("Python"))
+print(text.find("Java"))
+```
+
+**Output**
+
+```text
+2
+6
+-1
+```
+
+Use `in` when you only need to know whether the text exists.
+
+### Checking the Start and End
+
+**Python code**
+
+```python
+filename = "notes.mdx"
+
+print(filename.startswith("notes"))
+print(filename.endswith(".mdx"))
+print(filename.endswith((".pdf", ".txt")))
+```
+
+**Output**
+
+```text
+True
+True
+False
+```
+
+Passing a tuple checks several options at once.
+
+### Checking Characters and Case
+
+**Python code**
+
+```python
+print("Python".isalpha())
+print("2026".isdigit())
+print("Python2026".isalnum())
+print("Python 2026".isalnum())
+print("PYTHON".isupper())
+print("Python".islower())
+```
+
+**Output**
+
+```text
+True
+True
+True
+False
+True
+False
+```
+
+`"Python 2026".isalnum()` is `False` because a space is neither a letter nor a number.
+
+### Splitting into Three Parts
+
+`partition()` returns the text before the first separator, the separator, and the text after it.
+
+**Python code**
+
+```python
+email = "riya@example.com"
+
+print(email.partition("@"))
+```
+
+**Output**
+
+```text
+('riya', '@', 'example.com')
+```
+
+If the separator is not found, the result is the original string followed by two empty strings.
+
+## String Methods Reference
+
+| Method | What it does |
+| --- | --- |
+| `capitalize()` | Makes the first character uppercase and the rest lowercase |
+| `casefold()` | Converts text for case-insensitive comparisons |
+| `center(width)` | Centers the string within the given width |
+| `count(value)` | Counts non-overlapping occurrences |
+| `endswith(value)` | Checks whether the string ends with a value |
+| `find(value)` | Returns the first matching position, or `-1` |
+| `index(value)` | Returns the first matching position, or raises `ValueError` |
+| `isalnum()` | Checks for a non-empty string of letters and numbers |
+| `isalpha()` | Checks for a non-empty string of letters |
+| `isascii()` | Checks that all characters are ASCII (also `True` for an empty string) |
+| `isdecimal()` | Checks for a non-empty string of decimal characters |
+| `isdigit()` | Checks for a non-empty string of digits |
+| `isidentifier()` | Checks identifier syntax (also `True` for keywords such as `class`) |
+| `islower()` | Checks for at least one cased character, all lowercase |
+| `isnumeric()` | Checks for a non-empty string of numeric characters |
+| `isspace()` | Checks for a non-empty string of whitespace |
+| `istitle()` | Checks whether the string is title-cased |
+| `isupper()` | Checks for at least one cased character, all uppercase |
+| `join(iterable)` | Combines strings using this string as a separator |
+| `lower()` | Converts to lowercase |
+| `lstrip()` | Removes leading whitespace or specified characters |
+| `partition(sep)` | Splits into three parts at the first separator |
+| `removeprefix(prefix)` | Removes an exact prefix |
+| `removesuffix(suffix)` | Removes an exact suffix |
+| `replace(old, new)` | Replaces matching text |
+| `rfind(value)` | Returns the last matching position, or `-1` |
+| `rsplit()` | Splits starting from the right |
+| `rstrip()` | Removes trailing whitespace or specified characters |
+| `split()` | Divides the string into a list |
+| `splitlines()` | Splits at line boundaries |
+| `startswith(value)` | Checks whether the string starts with a value |
+| `strip()` | Removes whitespace or specified characters from both ends |
+| `swapcase()` | Swaps uppercase and lowercase |
+| `title()` | Capitalizes each word |
+| `upper()` | Converts to uppercase |
+| `zfill(width)` | Pads with leading zeros, after any sign |
+
+### capitalize() and title()
+
+**Python code**
+
+```python
+text = "learning PYTHON is FUN"
+
+print(text.capitalize())
+print(text.title())
+print("it's here".title())
+```
+
+**Output**
+
+```text
+Learning python is fun
+Learning Python Is Fun
+It'S Here
+```
+
+`title()` treats an apostrophe as a word boundary, so check its results on real text.
+
+## Practice Exercises
+
+1. Store your full name in a variable and print its first and last characters.
+2. Reverse the word `"level"` and check whether it matches the original.
+3. Count how many times the letter `a` appears in `"Banana"`, ignoring case.
+4. Turn `"apple,banana,mango"` into `"apple | banana | mango"`.
+
+## Key Points
+
+- A string is a sequence of Unicode characters.
+- Indexes start at `0`, and negative indexes count from the end.
+- The end position of a slice is not included.
+- Strings are immutable, so methods never change the original.
+- `+` joins strings, `*` repeats them, and `in` checks for text.
+- `input()` always returns a string.

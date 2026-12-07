@@ -67,13 +67,15 @@ lesson page.
 5. `html/introduction` is handled by `SubjectIntroductionContent`, which selects
    `HtmlIntroductionContent`.
 6. Other published lessons are dynamically imported from
-   `content/tutorials/{subject}/{filename}.mdx`. Python filenames prefix the
-   lesson slug with twice its one-based position in the Python navigation,
-   padded to two digits (for example, `02-introduction.mdx`). Their named
-   `metadata` export supplies the title, description, subject, difficulty, and
-   reading time; their default export supplies the rendered body.
+   `content/tutorials/{subject}/{filename}.mdx`. A lesson's optional
+   `contentFile` navigation property specifies its filename without the
+   extension; otherwise, the route slug is used. Their named `metadata` export
+   supplies the title, description, subject, difficulty, and reading time;
+   their default export supplies the rendered body.
 7. `MainContent` composes breadcrumbs, the lesson header, optional table of
    contents, article body, and previous/next links.
+8. Previous/next links use published lessons only and skip entries marked as
+   coming soon.
 
 `generateStaticParams()` derives candidate subject/lesson paths from the
 registered subjects and their navigation. It includes an introduction path for
@@ -112,7 +114,8 @@ slug.
 
 Sidebar entries form a discriminated union:
 
-- A published lesson has `label`, `href`, and `slug`.
+- A published lesson has `label`, `href`, and `slug`, with an optional
+  `contentFile` for selecting an MDX filename that differs from its URL slug.
 - A nested group has `label` and `children`.
 - A placeholder has `label` and `comingSoon: true`.
 
@@ -156,8 +159,8 @@ SEO metadata is separately declared in `app/layout.tsx`.
 |---|---|
 | `content/tutorials/python/02-introduction.mdx` | Python overview, features, syntax basics, and indentation. |
 | `content/tutorials/python/04-installation.mdx` | Checks for existing Python installation and OS installation guidance. |
-| `content/tutorials/python/08-first-program.mdx` | Runs a Hello World program and introduces the interactive shell. |
-| `content/tutorials/python/06-syntax.mdx` | Python code-writing rules, indentation, semicolons, and comments. |
+| `content/tutorials/python/06-first-program.mdx` | Runs a Hello World program and introduces the interactive shell. |
+| `content/tutorials/python/08-syntax.mdx` | Python code-writing rules, indentation, semicolons, and comments. |
 
 HTML introduction content is currently authored as a React component rather
 than an MDX file. `data/tutorials/html-introduction.ts` holds its table-of-
@@ -247,8 +250,10 @@ in `HtmlIntroductionContent`.
 | `types/mdx.d.ts` | Adds the named `metadata` export type to `.mdx` modules. |
 | `content/tutorials/python/02-introduction.mdx` | Python overview content and lesson metadata. |
 | `content/tutorials/python/04-installation.mdx` | Python installation instructions and lesson metadata. |
-| `content/tutorials/python/08-first-program.mdx` | First-program walkthrough and lesson metadata. |
-| `content/tutorials/python/06-syntax.mdx` | Python syntax lesson and lesson metadata. |
+| `content/tutorials/python/06-first-program.mdx` | First-program walkthrough and lesson metadata. |
+| `content/tutorials/python/08-syntax.mdx` | Python syntax lesson and lesson metadata. |
+| `content/tutorials/python/52-scope-of-variables.mdx` | Local, global, and nonlocal variable scope. |
+| `content/tutorials/python/68-match.mdx` | Python pattern matching with `match` statements. |
 | `mdx-components.tsx` | Shared MDX element renderers for headings, paragraphs, and blockquotes. |
 
 ### Tooling and static files
@@ -309,9 +314,8 @@ shell defines its own color variables and dark-theme overrides under
   register it in `subjects`, and add introduction content if available.
 - **Add an MDX lesson:** add a URL-bearing sidebar item with the matching slug,
   create the corresponding content file, and include the five required
-  metadata properties at the top. For Python, name the file using twice its
-  one-based position in `pythonNavigation`, padded to two digits, followed by
-  the slug (for example, `02-introduction.mdx`).
+  metadata properties at the top. Set `contentFile` to the content filename
+  without its `.mdx` extension when it differs from the URL slug.
 - **Add a nested menu:** use the `children` branch of `SidebarLinkItem`; the
   recursive sidebar and lesson traversal helpers already support it.
 - **Add HTML lesson navigation:** update `htmlNavigation`; the subject registry

@@ -13,38 +13,50 @@ export function getLessons(items: SidebarLinkItem[]): SidebarLinkItem[] {
   });
 }
 
-function getNavigationTarget(
-  lesson: SidebarLinkItem | undefined,
-): LessonNavigationTarget | undefined {
-  if (!lesson) return undefined;
-  if ("href" in lesson && typeof lesson.href === "string") {
-    return { label: lesson.label, href: lesson.href };
-  }
-  return { label: lesson.label, disabled: true };
+type PublishedLesson = Extract<
+  SidebarLinkItem,
+  { href: string; slug: string }
+>;
+
+function isPublishedLesson(item: SidebarLinkItem): item is PublishedLesson {
+  return (
+    "href" in item &&
+    typeof item.href === "string" &&
+    "slug" in item &&
+    typeof item.slug === "string"
+  );
+}
+
+function getPublishedLessons(subject: SubjectConfig): PublishedLesson[] {
+  return subject.navigation
+    .flatMap((group) => getLessons(group.items))
+    .filter(isPublishedLesson);
 }
 
 export function getNextLesson(
   subject: SubjectConfig,
   currentSlug: string,
 ): LessonNavigationTarget | undefined {
-  const lessons = subject.navigation.flatMap((group) => getLessons(group.items));
-  const currentIndex = lessons.findIndex(
-    (item) => "slug" in item && item.slug === currentSlug,
-  );
+  const lessons = getPublishedLessons(subject);
+  const currentIndex = lessons.findIndex((item) => item.slug === currentSlug);
   if (currentIndex < 0) return undefined;
 
-  return getNavigationTarget(lessons[currentIndex + 1]);
+  const nextLesson = lessons[currentIndex + 1];
+  return nextLesson
+    ? { label: nextLesson.label, href: nextLesson.href }
+    : undefined;
 }
 
 export function getPreviousLesson(
   subject: SubjectConfig,
   currentSlug: string,
 ): LessonNavigationTarget | undefined {
-  const lessons = subject.navigation.flatMap((group) => getLessons(group.items));
-  const currentIndex = lessons.findIndex(
-    (item) => "slug" in item && item.slug === currentSlug,
-  );
+  const lessons = getPublishedLessons(subject);
+  const currentIndex = lessons.findIndex((item) => item.slug === currentSlug);
   if (currentIndex <= 0) return undefined;
 
-  return getNavigationTarget(lessons[currentIndex - 1]);
+  const previousLesson = lessons[currentIndex - 1];
+  return previousLesson
+    ? { label: previousLesson.label, href: previousLesson.href }
+    : undefined;
 }

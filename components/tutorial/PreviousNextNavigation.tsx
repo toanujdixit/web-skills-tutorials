@@ -25,20 +25,6 @@ function LessonAction({ item, direction }: LessonActionProps) {
     </>
   );
 
-  if ("disabled" in item) {
-    return (
-      <button
-        aria-label={`${direction === "next" ? "Next lesson" : "Previous lesson"}:${item.label} (coming soon)`}
-        className={className}
-        disabled
-        title="This lesson is coming soon"
-        type="button"
-      >
-        {content}
-      </button>
-    );
-  }
-
   return (
     <Link className={className} href={item.href}>
       {content}

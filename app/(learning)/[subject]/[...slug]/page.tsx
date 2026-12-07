@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import type { MDXContent } from "mdx/types";
+import { createPythonMdxComponents } from "@/mdx-components";
 import MainContent from "@/components/tutorial/MainContent";
 import SubjectIntroductionContent from "@/components/tutorial/SubjectIntroductionContent";
 import { getSubject, subjects } from "@/data/tutorials/navigation";
@@ -35,22 +36,22 @@ export default async function LessonPage({
   const lessons = getLessons(
     subject.navigation.flatMap((group) => group.items),
   );
-  const lessonIndex = lessons.findIndex(
+  const lesson = lessons.find(
     (item) =>
       "slug" in item &&
       item.slug === slug[0] &&
       "href" in item &&
       typeof item.href === "string",
   );
-  if (lessonIndex === -1) notFound();
+  if (!lesson) notFound();
 
   if (slug[0] === "introduction" && subjectSlug === "html") {
     return <SubjectIntroductionContent subject={subject} />;
   }
 
   const contentSlug =
-    subjectSlug === "python"
-      ? `${String((lessonIndex + 1) * 2).padStart(2, "0")}-${slug[0]}`
+    "contentFile" in lesson && lesson.contentFile
+      ? lesson.contentFile
       : slug[0];
   const { default: Lesson, metadata } = await import(
     `@/content/tutorials/${subjectSlug}/${contentSlug}.mdx`
@@ -66,12 +67,24 @@ export default async function LessonPage({
       description={metadata.description}
       difficulty={metadata.difficulty}
       readingTime={metadata.readingTime}
+      showPythonTableOfContents={subjectSlug === "python"}
       subject={metadata.subject}
       title={metadata.title}
+      tutorialPath={
+        subjectSlug === "python"
+          ? `/${subject.slug}/${slug[0]}`
+          : undefined
+      }
       previous={getPreviousLesson(subject, slug[0])}
       next={getNextLesson(subject, slug[0])}
     >
-      <LessonContent />
+      <LessonContent
+        components={
+          subjectSlug === "python"
+            ? createPythonMdxComponents(`/${subject.slug}/${slug[0]}`)
+            : undefined
+        }
+      />
     </MainContent>
   );
 }

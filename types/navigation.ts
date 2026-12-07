@@ -22,6 +22,7 @@ export type SidebarLinkItem =
       label: string;
       href: string;
       slug: string;
+      contentFile?: string;
       children?: never;
       comingSoon?: never;
     }
