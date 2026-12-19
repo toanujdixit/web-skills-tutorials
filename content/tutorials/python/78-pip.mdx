@@ -1,0 +1,335 @@
+export const metadata = {
+  title: "Python pip",
+  description: "Learn pip, Python's package installer: installing, upgrading and removing packages, version specifiers, requirements.txt, virtual environments, and fixing common problems.",
+  subject: "Python",
+  difficulty: "Beginner",
+  readingTime: "14 min",
+};
+
+
+## What Is pip?
+
+**pip** is Python's package manager. It downloads and installs **packages**, which are modules written by other people, from the **Python Package Index (PyPI)** at [pypi.org](https://pypi.org). PyPI holds hundreds of thousands of packages for web development, data science, automation, testing, and more.
+
+Instead of writing everything yourself, you install a package with one command and then `import` it, as you learned in the modules lesson.
+
+pip comes with Python. You type pip commands in a **terminal** (Command Prompt or PowerShell on Windows, Terminal on macOS and Linux), not inside the Python interpreter.
+
+## Checking pip
+
+```text
+python -m pip --version
+```
+
+Example output:
+
+```text
+pip 26.2.2 from /home/riya/project/.venv/lib/python3.13/site-packages/pip (python 3.13)
+```
+
+The text in brackets at the end shows which Python this pip belongs to. Your version numbers and paths will differ.
+
+### Why `python -m pip`?
+
+You can often type just `pip`, but `python -m pip` is safer. It guarantees that pip belongs to the **same Python** you are running. If several Python versions are installed, plain `pip` may install a package for a different one than you expect. On Windows you can also use `py -m pip`.
+
+This lesson writes `pip ...` for short. Use `python -m pip ...` whenever you are unsure.
+
+## Installing a Package
+
+```text
+pip install requests
+```
+
+pip downloads the package and everything it depends on. At the end it prints a line like this:
+
+```text
+Successfully installed certifi-2026.11.20 charset-normalizer-3.5.3 idna-3.22 requests-2.32.3 urllib3-2.8.1
+```
+
+You asked for only `requests`, but it needs four other packages. pip installs these **dependencies** automatically.
+
+Once installed, the package can be imported like any module.
+
+**Example**
+
+```python
+import requests
+
+print(requests.__version__)
+```
+
+**Output**
+
+```text
+2.32.3
+```
+
+Your version will be whatever you installed. This example does not run until the package is installed.
+
+### Installing Several Packages
+
+```text
+pip install requests pandas matplotlib
+```
+
+### Installing a Specific Version
+
+Use version specifiers when you need an exact or minimum version.
+
+| Command | Meaning |
+| --- | --- |
+| `pip install requests` | Latest version |
+| `pip install requests==2.32.3` | Exactly this version |
+| `pip install "requests>=2.30"` | This version or newer |
+| `pip install "requests>=2.30,<3"` | Newer than 2.30 but below 3 |
+| `pip install "requests~=2.32"` | Compatible release: 2.32 or newer, but below 3.0 |
+
+Put quotes around a specifier that contains `>`, `<` or similar symbols. Otherwise the terminal treats them as redirection.
+
+## Upgrading a Package
+
+```text
+pip install --upgrade requests
+```
+
+The short form is `-U`. To upgrade pip itself:
+
+```text
+python -m pip install --upgrade pip
+```
+
+## Uninstalling a Package
+
+```text
+pip uninstall requests
+```
+
+pip asks for confirmation. Add `-y` to skip the question.
+
+```text
+pip uninstall -y requests
+```
+
+```text
+Uninstalling requests-2.32.3:
+  Successfully uninstalled requests-2.32.3
+```
+
+Uninstalling removes only the package you named. Its dependencies stay behind.
+
+## Looking at Installed Packages
+
+### pip list
+
+Shows every installed package and its version.
+
+```text
+pip list
+```
+
+```text
+Package            Version
+------------------ ----------
+certifi            2026.11.20
+charset-normalizer 3.5.3
+idna               3.22
+pip                26.2.2
+requests           2.32.3
+urllib3            2.8.1
+```
+
+To see which packages have newer versions available:
+
+```text
+pip list --outdated
+```
+
+### pip show
+
+Shows details about one package, including what it needs and what needs it.
+
+```text
+pip show requests
+```
+
+```text
+Name: requests
+Version: 2.32.3
+Summary: Python HTTP for Humans.
+Home-page: https://requests.readthedocs.io
+Author: Kenneth Reitz
+Author-email: me@kennethreitz.org
+License: Apache-2.0
+Location: /home/riya/project/.venv/lib/python3.13/site-packages
+Requires: certifi, charset-normalizer, idna, urllib3
+Required-by: 
+```
+
+If the package is not installed, pip prints `WARNING: Package(s) not found: requests`.
+
+### pip check
+
+Checks that the installed packages have compatible dependencies.
+
+```text
+pip check
+```
+
+```text
+No broken requirements found.
+```
+
+## Saving and Sharing Requirements
+
+A project usually depends on several packages. A **requirements file** records them, so anyone can recreate the same setup.
+
+### pip freeze
+
+`pip freeze` prints every installed package in `name==version` form. Redirect it into a file with `>`.
+
+```text
+pip freeze > requirements.txt
+```
+
+The file `requirements.txt` then contains:
+
+```text
+certifi==2026.11.20
+charset-normalizer==3.5.3
+idna==3.22
+requests==2.32.3
+urllib3==2.8.1
+```
+
+### Installing from a Requirements File
+
+```text
+pip install -r requirements.txt
+```
+
+This installs every package at the listed version.
+
+You can also write a requirements file by hand and list only the packages you use directly, with looser versions:
+
+```text
+requests>=2.30
+pandas~=2.2
+```
+
+Pinned versions (`==`) give repeatable results. Looser versions allow updates but can change behavior later.
+
+## Virtual Environments
+
+If every project installs packages into the same place, they eventually clash. One project needs version 1 of a package, and another needs version 2. A **virtual environment** is a private folder with its own Python and its own packages, kept separate for each project.
+
+Create one inside your project folder:
+
+```text
+python -m venv .venv
+```
+
+This makes a folder called `.venv`. The name is a convention, and you can choose another.
+
+**Activate** it, so that `python` and `pip` use the private copy:
+
+| System | Command |
+| --- | --- |
+| Windows (Command Prompt) | `.venv\Scripts\activate` |
+| Windows (PowerShell) | `.venv\Scripts\Activate.ps1` |
+| macOS and Linux | `source .venv/bin/activate` |
+
+After activation, your terminal prompt starts with `(.venv)`. Now `pip install` puts packages inside `.venv` only. If PowerShell refuses to run the activation script, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once and try again.
+
+```text
+(.venv) $ pip install requests
+(.venv) $ python app.py
+```
+
+When you are done, leave the environment:
+
+```text
+deactivate
+```
+
+### Typical Project Workflow
+
+1. Create the project folder and run `python -m venv .venv`.
+2. Activate the environment.
+3. Install what you need with `pip install ...`.
+4. Run `pip freeze > requirements.txt` to record the packages.
+5. Add `.venv` to `.gitignore`. Do not commit it. Commit `requirements.txt` instead.
+6. A teammate clones the project, creates their own `.venv`, activates it, and runs `pip install -r requirements.txt`.
+
+Using a virtual environment for every project is the single most useful pip habit.
+
+## Other Ways to Install
+
+| Command | Installs from |
+| --- | --- |
+| `pip install ./my_package` | A folder on your computer |
+| `pip install package-1.0-py3-none-any.whl` | A downloaded wheel file |
+| `pip install -e .` | Your own project in **editable** mode (it needs a `pyproject.toml`), so code changes take effect without reinstalling |
+| `pip install git+https://github.com/user/repo.git` | A Git repository |
+
+Only install code from sources you trust.
+
+## Package Name vs Import Name
+
+Sometimes the name you install differs from the name you import.
+
+| `pip install` | `import` |
+| --- | --- |
+| `pillow` | `PIL` |
+| `scikit-learn` | `sklearn` |
+| `beautifulsoup4` | `bs4` |
+| `python-dateutil` | `dateutil` |
+| `opencv-python` | `cv2` |
+| `pyyaml` | `yaml` |
+
+The package's page on PyPI tells you how to import it.
+
+## Troubleshooting
+
+| Problem | Fix |
+| --- | --- |
+| `pip` is not recognized or not found | Use `python -m pip` (or `py -m pip` on Windows) |
+| `ModuleNotFoundError` right after installing | pip and your program use different Pythons. Install with `python -m pip` using the same Python that runs your code, and check that your editor uses the right environment |
+| `externally-managed-environment` error on Linux or macOS | Your operating system protects its own Python. Create a virtual environment and install there |
+| `Permission denied` | Do not use `sudo pip`. Use a virtual environment instead |
+| Dependency conflict messages | Install the packages in a fresh virtual environment, or loosen a version pin |
+| Cannot connect or SSL errors | Check your internet, proxy, and company network settings |
+
+To find out which Python is running, use:
+
+```text
+python -c "import sys; print(sys.executable)"
+```
+
+`pip search` no longer works, so search for packages on [pypi.org](https://pypi.org) instead.
+
+## Staying Safe
+
+- Check a package's PyPI page before installing: its description, release history, and project links.
+- Watch for **look-alike names**. Attackers publish packages with names close to popular ones, such as `reqeusts`.
+- Pin versions in `requirements.txt` for projects you deploy.
+- Keep packages updated, because updates often include security fixes.
+
+## Practice Exercises
+
+1. Create a virtual environment, activate it, and run `pip list`. What do you see?
+2. Install `requests`, then run `pip show requests` and note what it requires.
+3. Save your environment to `requirements.txt`.
+4. Delete the virtual environment, create a new one, and restore your packages with `pip install -r requirements.txt`.
+5. Install an older version of a package using `==`, then upgrade it.
+6. Find which `import` name goes with `pip install pillow`.
+
+## Key Points
+
+- pip installs packages from PyPI, and dependencies come along automatically.
+- Prefer `python -m pip` so you use the right Python.
+- Core commands: `install`, `uninstall`, `list`, `show`, `freeze`, and `install -r`.
+- Use `==`, `>=` and `~=` to control versions, and quote them in the terminal.
+- `requirements.txt` records a project's packages.
+- Use a virtual environment (`python -m venv .venv`) for every project.
+- The install name and the import name can differ.

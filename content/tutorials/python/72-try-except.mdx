@@ -1,0 +1,554 @@
+export const metadata = {
+  title: "Python Try and Except",
+  description: "Learn Python exception handling: try, except, else, finally, raising exceptions, exception chaining, custom exceptions, and good error-handling practice.",
+  subject: "Python",
+  difficulty: "Beginner",
+  readingTime: "18 min",
+};
+
+
+## What Is an Exception?
+
+Even correct-looking code can fail while it runs: a user types text instead of a number, a file is missing, or a program divides by zero. When this happens, Python creates an **exception**. If nothing handles it, the program stops and prints an error message.
+
+Handling exceptions lets your program deal with problems and carry on, or at least stop in a controlled way.
+
+### Syntax Errors vs Exceptions
+
+- A **syntax error** means the code is not valid Python. It is found before the program runs, and you must fix the code.
+- An **exception** happens while the program runs, even though the code is valid. You can handle it with `try` and `except`.
+
+```text
+print("Hello"
+```
+
+The line above is a syntax error because the closing parenthesis is missing. The next line is valid code that raises an exception.
+
+```text
+print(10 / 0)
+```
+
+### Reading a Traceback
+
+When an exception is not handled, Python prints a **traceback**. Read it from the bottom: the last line names the exception type and the reason, and the lines above show where it happened.
+
+```text
+Traceback (most recent call last):
+  File "main.py", line 3, in <module>
+    print(10 / 0)
+ZeroDivisionError: division by zero
+```
+
+## Common Exceptions
+
+| Exception | Typical cause |
+| --- | --- |
+| `ZeroDivisionError` | Dividing by zero: `10 / 0` |
+| `ValueError` | Right type, unsuitable value: `int("abc")` |
+| `TypeError` | Wrong type for an operation: `"5" + 5` |
+| `NameError` | Using a variable that does not exist |
+| `IndexError` | List index out of range: `[1, 2, 3][5]` |
+| `KeyError` | Missing dictionary key: `{"a": 1}["b"]` |
+| `AttributeError` | Object has no such attribute: `"text".push()` |
+| `FileNotFoundError` | Opening a file that does not exist |
+| `ModuleNotFoundError` | Importing a module that is not installed |
+
+The next example triggers several of them on purpose and prints each exception's type name.
+
+**Python code**
+
+```python
+tests = [
+    lambda: 10 / 0,
+    lambda: int("abc"),
+    lambda: "5" + 5,
+    lambda: [1, 2, 3][5],
+    lambda: {"a": 1}["b"],
+    lambda: "text".push(),
+    lambda: undefined_name,
+]
+
+for test in tests:
+    try:
+        test()
+    except Exception as error:
+        print(type(error).__name__)
+```
+
+**Output**
+
+```text
+ZeroDivisionError
+ValueError
+TypeError
+IndexError
+KeyError
+AttributeError
+NameError
+```
+
+## The try and except Statement
+
+Put the risky code in a `try` block. If an exception occurs, Python jumps straight to the matching `except` block, skipping the rest of the `try` block.
+
+```text
+try:
+    # code that might fail
+except SomeError:
+    # what to do if it fails
+```
+
+**Python code**
+
+```python
+try:
+    print("Before the error")
+    print(10 / 0)
+    print("This line is skipped")
+except ZeroDivisionError:
+    print("Cannot divide by zero")
+
+print("The program continues")
+```
+
+**Output**
+
+```text
+Before the error
+Cannot divide by zero
+The program continues
+```
+
+If no exception occurs, the `except` block is simply skipped.
+
+### Getting the Exception Object
+
+Use `as` to store the exception in a variable. Printing it shows the message, and `type()` gives its class.
+
+**Python code**
+
+```python
+try:
+    int("abc")
+except ValueError as error:
+    print("Message:", error)
+    print("Type:", type(error).__name__)
+```
+
+**Output**
+
+```text
+Message: invalid literal for int() with base 10: 'abc'
+Type: ValueError
+```
+
+## Handling Different Exceptions
+
+### Several except Blocks
+
+Add one `except` block for each kind of problem. Python runs the first block that matches.
+
+**Python code**
+
+```python
+def convert(value):
+    try:
+        number = int(value)
+        return 10 / number
+    except ValueError:
+        return "Please enter a whole number"
+    except ZeroDivisionError:
+        return "Zero is not allowed"
+
+
+print(convert("5"))
+print(convert("abc"))
+print(convert("0"))
+```
+
+**Output**
+
+```text
+2.0
+Please enter a whole number
+Zero is not allowed
+```
+
+### Handling Several Types in One Block
+
+Put the exception types in a tuple when they need the same response.
+
+**Python code**
+
+```python
+for value in ["12", "abc", None]:
+    try:
+        print(int(value) * 2)
+    except (ValueError, TypeError):
+        print(f"Cannot convert {value!r}")
+```
+
+**Output**
+
+```text
+24
+Cannot convert 'abc'
+Cannot convert None
+```
+
+`int(None)` raises a `TypeError`, and `int("abc")` raises a `ValueError`, so the tuple covers both.
+
+In the f-string, `{value!r}` inserts the value's `repr()`, which keeps the quotes around strings and shows `None` clearly. It is explained in the String Formatting lesson.
+
+### Exception Hierarchy and Order
+
+Exceptions form a family tree. For example, `KeyError` and `IndexError` are both kinds of `LookupError`, and `ZeroDivisionError` is a kind of `ArithmeticError`. An `except` for a parent class also catches its children.
+
+**Python code**
+
+```python
+print(issubclass(KeyError, LookupError))
+print(issubclass(ZeroDivisionError, ArithmeticError))
+print(issubclass(ValueError, Exception))
+```
+
+**Output**
+
+```text
+True
+True
+True
+```
+
+Because Python runs the first matching block, put **specific** exceptions before general ones.
+
+**Python code**
+
+```python
+try:
+    {}["a"]
+except LookupError:
+    print("Caught by the general LookupError block")
+except KeyError:
+    print("Never reached")
+```
+
+**Output**
+
+```text
+Caught by the general LookupError block
+```
+
+## The else Block
+
+The `else` block runs only when the `try` block finished **without** an exception. It keeps the risky code in `try` as short as possible.
+
+**Python code**
+
+```python
+try:
+    number = int("42")
+except ValueError:
+    print("Not a number")
+else:
+    print("Converted:", number)
+```
+
+**Output**
+
+```text
+Converted: 42
+```
+
+## The finally Block
+
+The `finally` block runs **always**, whether or not an exception happened. It is used for cleanup, such as closing a file or a connection.
+
+**Python code**
+
+```python
+def divide(a, b):
+    try:
+        result = a / b
+    except ZeroDivisionError:
+        print("Error: division by zero")
+    else:
+        print("Result:", result)
+    finally:
+        print("Done")
+
+
+divide(10, 2)
+divide(10, 0)
+```
+
+**Output**
+
+```text
+Result: 5.0
+Done
+Error: division by zero
+Done
+```
+
+Each call prints `Done` once, after the `try` and `except` or `else` part has finished. `finally` even runs when the function returns from inside `try`.
+
+**Python code**
+
+```python
+def get_value():
+    try:
+        return "from try"
+    finally:
+        print("cleanup runs first")
+
+
+print(get_value())
+```
+
+**Output**
+
+```text
+cleanup runs first
+from try
+```
+
+### Order of Execution
+
+```text
+try      -> runs first
+except   -> runs only if an exception occurred in try
+else     -> runs only if no exception occurred
+finally  -> always runs last
+```
+
+## Avoid Catching Everything
+
+A bare `except:` catches every error, including ones you did not expect, and even the user pressing `Ctrl+C`. It hides bugs, so avoid it.
+
+```text
+try:
+    do_something()
+except:            # avoid this
+    pass
+```
+
+Catch the specific exceptions you expect. If you truly need a catch-all, use `except Exception` and at least report the error. Never silence an error with `pass` unless you are sure that ignoring it is correct.
+
+## Raising Exceptions
+
+Use `raise` to signal an error yourself, for example when a function receives invalid input.
+
+**Python code**
+
+```python
+def set_age(age):
+    if age < 0:
+        raise ValueError("Age cannot be negative")
+    return age
+
+
+try:
+    set_age(-5)
+except ValueError as error:
+    print("Error:", error)
+```
+
+**Output**
+
+```text
+Error: Age cannot be negative
+```
+
+### Re-raising an Exception
+
+A bare `raise` inside `except` passes the same exception on to the caller. This is useful when you want to log a problem but not hide it.
+
+**Python code**
+
+```python
+def process():
+    try:
+        1 / 0
+    except ZeroDivisionError:
+        print("Logging the error")
+        raise
+
+
+try:
+    process()
+except ZeroDivisionError:
+    print("Handled by the caller")
+```
+
+**Output**
+
+```text
+Logging the error
+Handled by the caller
+```
+
+### Exception Chaining
+
+Use `raise ... from ...` to raise a clearer exception while keeping the original cause.
+
+**Python code**
+
+```python
+def load_age(text):
+    try:
+        return int(text)
+    except ValueError as error:
+        raise RuntimeError("Invalid age data") from error
+
+
+try:
+    load_age("abc")
+except RuntimeError as error:
+    print(error)
+    print(type(error.__cause__).__name__)
+```
+
+**Output**
+
+```text
+Invalid age data
+ValueError
+```
+
+## Custom Exceptions
+
+You can define your own exception by creating a class that inherits from `Exception`. A descriptive name makes errors easier to understand and to catch separately. (Classes are covered in a later lesson, so for now you can copy this pattern.)
+
+**Python code**
+
+```python
+class InsufficientFundsError(Exception):
+    pass
+
+
+def withdraw(balance, amount):
+    if amount > balance:
+        raise InsufficientFundsError(f"Balance {balance} is less than {amount}")
+    return balance - amount
+
+
+try:
+    withdraw(100, 150)
+except InsufficientFundsError as error:
+    print(error)
+```
+
+**Output**
+
+```text
+Balance 100 is less than 150
+```
+
+## Common Patterns
+
+### Skip Bad Items in a Loop
+
+**Python code**
+
+```python
+values = ["10", "x", "5"]
+total = 0
+
+for value in values:
+    try:
+        total += int(value)
+    except ValueError:
+        print(f"Skipping {value!r}")
+
+print("Total:", total)
+```
+
+**Output**
+
+```text
+Skipping 'x'
+Total: 15
+```
+
+### Ask Again Until the Input Is Valid
+
+This example uses a list of pretend answers in place of `input()`, so it can run without typing.
+
+**Python code**
+
+```python
+answers = ["abc", "", "25"]
+
+for text in answers:
+    try:
+        age = int(text)
+    except ValueError:
+        print(f"{text!r} is not a number, try again")
+    else:
+        print("Age:", age)
+        break
+```
+
+**Output**
+
+```text
+'abc' is not a number, try again
+'' is not a number, try again
+Age: 25
+```
+
+With real input, the same logic goes inside a `while True:` loop that calls `input()` each time.
+
+### Ask Forgiveness, Not Permission
+
+Python programmers often try an operation and handle the failure, instead of checking every condition first. This style is called **EAFP**.
+
+**Python code**
+
+```python
+data = {"name": "Riya"}
+
+try:
+    print(data["age"])
+except KeyError:
+    print("age is missing")
+
+print(data.get("age", "unknown"))
+```
+
+**Output**
+
+```text
+age is missing
+unknown
+```
+
+For a simple missing key, `dict.get()` is shorter. Use `try` and `except` when the failure could come from several places or needs real handling.
+
+## Best Practices
+
+- Catch **specific** exceptions, and keep the `try` block small.
+- Use `else` for code that should run only on success.
+- Use `finally` (or a `with` statement, covered in the files lesson) for cleanup.
+- Do not use a bare `except:` or an empty `except ... : pass`.
+- Raise exceptions with clear messages that say what went wrong.
+- Handle an error where you can do something useful about it. Otherwise, let it reach the caller.
+
+## Practice Exercises
+
+1. Ask for two numbers and print their division, handling both invalid input and division by zero.
+2. Write `safe_int(text, default=0)` that returns the integer or the default.
+3. Write a function that raises `ValueError` if a password is shorter than 8 characters, and catch it.
+4. Loop over `[3, "a", 0, 5]` and print `10 / item`, handling every problem separately.
+5. Create a custom exception `NegativeNumberError` and raise it from a `square_root()` function.
+
+## Key Points
+
+- An exception is an error that happens while the program runs.
+- `try` holds risky code, and `except` handles specific failures.
+- `else` runs on success, and `finally` always runs.
+- Put specific `except` blocks before general ones.
+- `raise` creates an exception, and a bare `raise` re-raises the current one.
+- Define custom exceptions by inheriting from `Exception`.
+- Avoid bare `except:` and silent `pass`.

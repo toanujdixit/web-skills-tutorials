@@ -1,0 +1,400 @@
+export const metadata = {
+  title: "Python Dictionaries: Operations",
+  description: "Learn to access, update, add, remove, loop over, copy and nest Python dictionaries.",
+  subject: "Python",
+  difficulty: "Beginner",
+  readingTime: "12 min",
+};
+
+## What are dictionary operations?
+
+**Dictionary operations** are the things you can do with a dictionary, such as reading, changing and removing data. A **dictionary** stores **key-value pairs**, where each key is a label for a value.
+
+## Why do we use them?
+
+- To look up a student's marks.
+- To change a price.
+- To remove an item that is no longer sold.
+
+## The syntax of dictionary operations
+
+You use square brackets with a key, or a **method**. A method is a command that belongs to a value, written after a dot.
+
+```text
+dictionary_name[key]
+dictionary_name[key] = value
+dictionary_name.method_name()
+```
+
+- `[key]` reads the value for that key.
+- `= value` changes or adds that pair.
+- `.method_name()` runs a command on the dictionary.
+
+## How to access dictionary items
+
+```python
+# A student record
+student = {"name": "Riya", "marks": 85}
+# Get a value by writing its key in square brackets
+print(student["name"])  # Riya
+# get() also returns the value for a key
+print(student.get("marks"))  # 85
+# get() returns None, meaning "no value", if the key is missing
+print(student.get("age"))  # None
+# You can choose what to get back instead
+print(student.get("age", 0))  # 0
+```
+
+## How to get keys, values and items
+
+```python
+# A student record
+student = {"name": "Riya", "marks": 85}
+# keys() gives all the keys
+print(student.keys())  # dict_keys(['name', 'marks'])
+# values() gives all the values
+print(student.values())  # dict_values(['Riya', 85])
+# items() gives all the pairs
+print(student.items())  # dict_items([('name', 'Riya'), ('marks', 85)])
+```
+
+These results stay up to date when the dictionary changes.
+
+```python
+# A student record
+student = {"name": "Riya"}
+# Save the view of the keys
+keys = student.keys()
+# Add a new pair afterwards
+student["city"] = "Pune"
+# The saved view shows the new key too
+print(keys)  # dict_keys(['name', 'city'])
+```
+
+Use `in` to check whether a key exists.
+
+```python
+# A student record
+student = {"name": "Riya", "marks": 85}
+# in checks the keys
+print("name" in student)  # True
+# It does not check the values
+print("Riya" in student)  # False
+# Use values() to search the values
+print("Riya" in student.values())  # True
+```
+
+## How to update items
+
+```python
+# A student record
+student = {"name": "Riya", "marks": 85}
+# Change one value using its key
+student["marks"] = 90
+# Display the change
+print(student)  # {'name': 'Riya', 'marks': 90}
+# update() changes or adds several pairs at once
+student.update({"name": "Riya S", "marks": 95})
+# Display the result
+print(student)  # {'name': 'Riya S', 'marks': 95}
+```
+
+## How to add items
+
+Use a new key. If the key already exists, its value is replaced instead.
+
+```python
+# Start with one pair
+student = {"name": "Riya"}
+# Add one new pair
+student["marks"] = 85
+# Add more pairs with update()
+student.update({"city": "Pune", "grade": "A"})
+# Display the dictionary
+print(student)  # {'name': 'Riya', 'marks': 85, 'city': 'Pune', 'grade': 'A'}
+```
+
+## How to remove items
+
+### pop()
+
+`pop()` removes the pair for a key and gives back its value.
+
+```python
+# A price list
+prices = {"pen": 10, "book": 50}
+# Remove "pen" and keep its value
+removed = prices.pop("pen")
+# Show the removed value
+print(removed)  # 10
+# Show what is left
+print(prices)  # {'book': 50}
+```
+
+### popitem()
+
+`popitem()` removes the last pair added. In versions before 3.7, it removed an arbitrary pair.
+
+```python
+# A price list
+prices = {"pen": 10, "book": 50}
+# Remove the last pair and keep it
+last = prices.popitem()
+# It comes back as a tuple, a fixed group written with ()
+print(last)  # ('book', 50)
+# Show what is left
+print(prices)  # {'pen': 10}
+```
+
+### del
+
+`del` is a reserved word in Python that deletes things. It can delete one pair.
+
+```python
+# A price list
+prices = {"pen": 10, "book": 50}
+# Delete the pair with the key "pen"
+del prices["pen"]
+# Show what is left
+print(prices)  # {'book': 50}
+```
+
+It can also delete the whole variable. This example shows an error on purpose.
+
+```python
+# A price list
+prices = {"pen": 10}
+# Delete the variable completely
+del prices
+# The name no longer exists
+print(prices)
+# NameError: name 'prices' is not defined
+```
+
+### clear()
+
+`clear()` removes every pair but keeps the dictionary.
+
+```python
+# A price list
+prices = {"pen": 10, "book": 50}
+# Empty the dictionary
+prices.clear()
+# It still exists, with nothing in it
+print(prices)  # {}
+```
+
+## How to loop through a dictionary
+
+A **loop** repeats code. A `for` loop runs once for each item. The spaces at the start of a line, called **indentation**, show which code is inside the loop.
+
+```python
+# A price list
+prices = {"pen": 10, "book": 50}
+# Looping over a dictionary gives the keys
+for name in prices:
+    # Show the key
+    print(name)
+    # pen
+    # book
+# Loop over the values only
+for price in prices.values():
+    # Show the value
+    print(price)
+    # 10
+    # 50
+# Loop over keys and values together
+for name, price in prices.items():
+    # Show both on one line
+    print(name, price)
+    # pen 10
+    # book 50
+```
+
+## How to copy a dictionary
+
+Using `=` does not make a copy. It gives the same dictionary a second name.
+
+```python
+# The original price list
+prices = {"pen": 10}
+# This is only a second name
+same = prices
+# copy() makes a separate dictionary
+copied = prices.copy()
+# dict() also makes a separate dictionary
+another = dict(prices)
+# Change the original
+prices["pen"] = 15
+# The second name shows the change
+print(same)  # {'pen': 15}
+# The copy keeps the old value
+print(copied)  # {'pen': 10}
+# So does the other copy
+print(another)  # {'pen': 10}
+```
+
+## What are nested dictionaries?
+
+A **nested dictionary** is a dictionary inside another dictionary.
+
+```python
+# Each roll key holds one student's record
+students = {
+    # Record for the first student
+    "s1": {"name": "Riya", "marks": 85},
+    # Record for the second student
+    "s2": {"name": "Aman", "marks": 70},
+# Close the outer dictionary
+}
+# Get one whole record
+print(students["s1"])  # {'name': 'Riya', 'marks': 85}
+# Use two keys to get one value
+print(students["s2"]["name"])  # Aman
+```
+
+## How to loop through nested dictionaries
+
+Put one loop inside another.
+
+```python
+# Two student records
+students = {"s1": {"name": "Riya", "marks": 85}, "s2": {"name": "Aman", "marks": 70}}
+# Visit each student
+for roll, record in students.items():
+    # Show the roll key
+    print(roll)
+    # s1
+    # s2
+    # Visit each detail of that student
+    for key, value in record.items():
+        # Show the detail
+        print(key, value)
+        # name Riya
+        # marks 85
+        # name Aman
+        # marks 70
+```
+
+The comments list everything each `print()` shows. On screen, each roll key appears just before that student's details.
+
+## How to add, update and remove in nested dictionaries
+
+Use one key to choose the record, then another to choose the detail.
+
+```python
+# Two student records
+students = {"s1": {"name": "Riya", "marks": 85}, "s2": {"name": "Aman", "marks": 70}}
+# Update a value inside a record
+students["s1"]["marks"] = 90
+# Add a detail inside a record
+students["s2"]["city"] = "Pune"
+# Remove one detail from a record
+del students["s2"]["marks"]
+# Add a whole new record
+students["s3"] = {"name": "Sara", "marks": 88}
+# Remove a whole record
+students.pop("s1")
+# Display the result
+print(students)  # {'s2': {'name': 'Aman', 'city': 'Pune'}, 's3': {'name': 'Sara', 'marks': 88}}
+```
+
+### Copying nested dictionaries
+
+`copy()` copies only the outer dictionary. The inner ones are still shared. This is called a **shallow copy**.
+
+Use `deepcopy()` to copy every level. `import` loads extra tools, here the `copy` module.
+
+```python
+# Load the copy tools
+import copy
+# A nested dictionary
+students = {"s1": {"marks": 80}}
+# Copy the outer level only
+shallow = students.copy()
+# Copy every level
+deep = copy.deepcopy(students)
+# Change an inner value in the original
+students["s1"]["marks"] = 95
+# The shallow copy changes too
+print(shallow)  # {'s1': {'marks': 95}}
+# The deep copy does not
+print(deep)  # {'s1': {'marks': 80}}
+```
+
+## A common mistake and its fix
+
+**Mistake:** asking for a key that does not exist. This example shows an error on purpose.
+
+```python
+# A student record
+student = {"name": "Riya"}
+# There is no "age" key
+print(student["age"])
+# KeyError: 'age'
+```
+
+**Fix:** use `get()`.
+
+```python
+# A student record
+student = {"name": "Riya"}
+# get() gives a fallback instead of an error
+print(student.get("age", "Not given"))  # Not given
+```
+
+## Code challenges
+
+### Challenge 1: Price list
+
+Start with `{"pen": 10, "book": 50}`. Add `bag` at `300`. Change `pen` to `15`. Print it. Then remove `book` and print again.
+
+**Hint:** use square brackets and `pop()`.
+
+```text
+{'pen': 15, 'book': 50, 'bag': 300}
+{'pen': 15, 'bag': 300}
+```
+
+### Challenge 2: Total bill
+
+Loop through `{"pen": 10, "book": 50, "bag": 300}` and print the total.
+
+**Hint:** start with `total = 0` and use `values()`.
+
+```text
+360
+```
+
+### Challenge 3: Safe copy
+
+Copy `{"pen": 10}`. Change the pen price in the copy to `20`. Print the original, then the copy.
+
+**Hint:** `=` is not enough.
+
+```text
+{'pen': 10}
+{'pen': 20}
+```
+
+### Challenge 4: Student records
+
+Start with `{"s1": {"name": "Riya", "marks": 85}, "s2": {"name": "Aman", "marks": 70}}`. Change Aman's marks to `75`. Delete Riya's marks. Print the result.
+
+**Hint:** use two keys.
+
+```text
+{'s1': {'name': 'Riya'}, 's2': {'name': 'Aman', 'marks': 75}}
+```
+
+## Summary
+
+- Read with `[]` or `get()`.
+- Add or update with `[]` or `update()`.
+- Remove with `pop()`, `popitem()`, `del` or `clear()`.
+- Loop with `items()` to get keys and values together.
+- Use `copy()` for a simple copy and `deepcopy()` for a nested one.
+
+## What's next
+
+Next, learn about **if statements**, which let your program make decisions.

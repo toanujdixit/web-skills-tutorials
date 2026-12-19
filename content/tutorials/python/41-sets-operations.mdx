@@ -1,0 +1,541 @@
+export const metadata = {
+  title: "Python Sets: Operations",
+  description: "Learn to access, add, remove, loop over and join Python sets, and meet the frozenset.",
+  subject: "Python",
+  difficulty: "Beginner",
+  readingTime: "12 min",
+};
+
+## What are set operations?
+
+**Set operations** are the things you can do with a set, such as adding, removing and joining. A **set** is a collection of unique values with no fixed order.
+
+## Why do we use them?
+
+- To keep a list of unique roll numbers up to date.
+- To find students who are in two clubs.
+- To find who is missing from a group.
+
+## The syntax of set operations
+
+Most operations use a **method**, which is a command that belongs to a value. You write it after a dot.
+
+```text
+set_name.method_name(value)
+```
+
+- `set_name` is the set you want to work with.
+- `.` connects the set to the method.
+- `method_name` says what to do.
+- `value` is what the method works with. Some methods need none.
+
+## How to access items in a set
+
+Sets have no index (position number), so you cannot use `[]`. Instead, check for a value with `in` or `not in`.
+
+```python
+# A set of marks
+marks = {70, 80, 90}
+# Is 80 in the set?
+print(80 in marks)  # True
+# Is 50 in the set?
+print(50 in marks)  # False
+# Is 50 missing from the set?
+print(50 not in marks)  # True
+```
+
+To see every item, use a loop. You will learn this below.
+
+## How to update a set
+
+To **update** a set means to change what it holds. You cannot edit one item in place. You can add items, remove items, or do both to replace an item.
+
+## How to add items
+
+### Add one item with add()
+
+```python
+# Start with two token numbers
+tokens = {1, 2}
+# add() puts in one item
+tokens.add(3)
+# Display the set
+print(tokens)  # {1, 2, 3}
+# Adding a value that already exists changes nothing
+tokens.add(2)
+# The set is the same
+print(tokens)  # {1, 2, 3}
+```
+
+### Add many items with update()
+
+A list is an ordered group written with `[]`. A tuple is a fixed group written with `()`.
+
+```python
+# Start with two token numbers
+tokens = {1, 2}
+# update() adds every item from a list
+tokens.update([3, 4])
+# Display the set
+print(tokens)  # {1, 2, 3, 4}
+# You can give more than one group at once
+tokens.update((5,), {6})
+# All the items are added
+print(tokens)  # {1, 2, 3, 4, 5, 6}
+```
+
+### Can we add at a chosen place?
+
+No. A set has no positions, so you cannot add an item at the start, middle or end. If position matters, use a list.
+
+## How to remove items
+
+### remove() and discard()
+
+Both remove one chosen item. They differ when the item is missing.
+
+```python
+# Four token numbers
+tokens = {1, 2, 3, 4}
+# remove() takes out the value 1
+tokens.remove(1)
+# discard() takes out the value 2
+tokens.discard(2)
+# Display what is left
+print(tokens)  # {3, 4}
+# discard() does nothing if the value is missing
+tokens.discard(9)
+# The set stays the same
+print(tokens)  # {3, 4}
+```
+
+This example shows an error on purpose.
+
+```python
+# A small set
+tokens = {1, 2}
+# remove() needs the value to be there
+tokens.remove(9)
+# KeyError: 9
+```
+
+### pop()
+
+`pop()` removes one item and gives it back to you. You cannot choose which item. We use a one-item set here, so the result is certain.
+
+```python
+# A set with one token
+tokens = {7}
+# pop() removes an item, and we store it
+removed = tokens.pop()
+# Show the removed item
+print(removed)  # 7
+# The set is now empty
+print(tokens)  # set()
+```
+
+Using `pop()` on an empty set gives `KeyError: 'pop from an empty set'`.
+
+### Remove many items
+
+Use `difference_update()` to remove several chosen values.
+
+```python
+# Five token numbers
+tokens = {1, 2, 3, 4, 5}
+# Remove all the values in this list
+tokens.difference_update([2, 4])
+# Display what is left
+print(tokens)  # {1, 3, 5}
+```
+
+### clear()
+
+`clear()` removes every item. The set still exists.
+
+```python
+# A set with three tokens
+tokens = {1, 2, 3}
+# Empty the set
+tokens.clear()
+# The set is still there, with nothing in it
+print(tokens)  # set()
+```
+
+### del
+
+`del` is a Python keyword, which is a reserved word. It deletes the whole variable. This example shows an error on purpose.
+
+```python
+# A set with three tokens
+tokens = {1, 2, 3}
+# Delete the variable completely
+del tokens
+# The name no longer exists
+print(tokens)
+# NameError: name 'tokens' is not defined
+```
+
+`del` cannot remove one item from a set, because there is no index to point to.
+
+### Remove from a chosen place
+
+This is not possible, because a set has no places. Remove by value instead.
+
+## How to loop through a set
+
+A **loop** repeats code. A `for` loop runs once for each item. The spaces at the start of a line, called **indentation**, show which code is inside the loop.
+
+```python
+# A set of prices
+prices = {10, 20, 30}
+# Take one price at a time
+for price in prices:
+    # Show the current price
+    print(price)
+    # 10
+    # 20
+    # 30
+```
+
+The order of a set is not promised. Use `sorted()` to get a sorted list when you need a fixed order.
+
+```python
+# A set of fruits
+fruits = {"mango", "apple", "banana"}
+# Loop through the names from A to Z
+for fruit in sorted(fruits):
+    # Show the current fruit
+    print(fruit)
+    # apple
+    # banana
+    # mango
+```
+
+A loop can also add up values.
+
+```python
+# A set of prices
+prices = {10, 20, 30}
+# Start the total at zero
+total = 0
+# Visit each price
+for price in prices:
+    # Add the price to the total
+    total = total + price
+# Show the final total
+print(total)  # 60
+```
+
+## How to join and compare two sets
+
+Imagine two clubs. Each number is a student's roll number.
+
+### union()
+
+**Union** means all items from both sets, without repeats. The `|` symbol does the same.
+
+```python
+# Students in the music club
+music = {1, 2, 3}
+# Students in the art club
+art = {3, 4, 5}
+# Everyone in either club
+print(music.union(art))  # {1, 2, 3, 4, 5}
+# The short form
+print(music | art)  # {1, 2, 3, 4, 5}
+# The original set is not changed
+print(music)  # {1, 2, 3}
+```
+
+### update()
+
+`update()` is like union, but it changes the first set.
+
+```python
+# Students in the music club
+music = {1, 2, 3}
+# Students in the art club
+art = {3, 4, 5}
+# Add the art students into music
+music.update(art)
+# music has changed
+print(music)  # {1, 2, 3, 4, 5}
+```
+
+### intersection()
+
+**Intersection** means only the items found in both sets. The `&` symbol does the same.
+
+```python
+# Students in the music club
+music = {1, 2, 3}
+# Students in the art club
+art = {3, 4, 5}
+# Students in both clubs
+print(music.intersection(art))  # {3}
+# The short form
+print(music & art)  # {3}
+```
+
+### difference()
+
+**Difference** means items in the first set that are not in the second. The `-` symbol does the same.
+
+```python
+# Students in the music club
+music = {1, 2, 3}
+# Students in the art club
+art = {3, 4, 5}
+# Only in music
+print(music.difference(art))  # {1, 2}
+# Only in art, because the order of the sets matters
+print(art - music)  # {4, 5}
+```
+
+### symmetric_difference()
+
+**Symmetric difference** means items in one set or the other, but not in both. The `^` symbol does the same.
+
+```python
+# Students in the music club
+music = {1, 2, 3}
+# Students in the art club
+art = {3, 4, 5}
+# Students in exactly one club
+print(music.symmetric_difference(art))  # {1, 2, 4, 5}
+# The short form
+print(music ^ art)  # {1, 2, 4, 5}
+```
+
+### Methods that change the first set
+
+Methods ending in `_update` save the result in the first set.
+
+```python
+# The second set used in all three examples
+art = {3, 4, 5}
+# First copy of the music club
+first = {1, 2, 3}
+# Keep only the items also in art
+first.intersection_update(art)
+# Show the result
+print(first)  # {3}
+# Second copy of the music club
+second = {1, 2, 3}
+# Remove the items found in art
+second.difference_update(art)
+# Show the result
+print(second)  # {1, 2}
+# Third copy of the music club
+third = {1, 2, 3}
+# Keep the items found in only one of the two sets
+third.symmetric_difference_update(art)
+# Show the result
+print(third)  # {1, 2, 4, 5}
+```
+
+### Checking how sets are related
+
+```python
+# A large group of roll numbers
+school = {1, 2, 3, 4}
+# A smaller group
+team = {1, 2}
+# Is every team item in school?
+print(team.issubset(school))  # True
+# Does school contain every team item?
+print(school.issuperset(team))  # True
+# Do the two sets share nothing?
+print(team.isdisjoint({8, 9}))  # True
+```
+
+### Quick reference
+
+| Method | Symbol | Result | Changes the first set? |
+| --- | --- | --- | --- |
+| `union()` | `\|` | Items from both | No |
+| `update()` | `\|=` | Items from both | Yes |
+| `intersection()` | `&` | Common items | No |
+| `intersection_update()` | `&=` | Common items | Yes |
+| `difference()` | `-` | Only in the first | No |
+| `difference_update()` | `-=` | Only in the first | Yes |
+| `symmetric_difference()` | `^` | Not common to both | No |
+| `symmetric_difference_update()` | `^=` | Not common to both | Yes |
+
+The methods also accept lists and tuples. The symbols work only between sets or frozensets.
+
+## What is a frozenset?
+
+A **frozenset** is a set that cannot be changed. You create it with `frozenset()`. Use it for fixed, unique values, such as the weekend days.
+
+```python
+# Create a frozenset from a list with a repeat
+codes = frozenset([1, 2, 3, 2])
+# The repeat is removed
+print(codes)  # frozenset({1, 2, 3})
+# Check its type
+print(type(codes))  # <class 'frozenset'>
+# len() counts the items
+print(len(codes))  # 3
+# in works as usual
+print(2 in codes)  # True
+```
+
+This example shows an error on purpose.
+
+```python
+# Create a frozenset
+codes = frozenset([1, 2])
+# Try to add an item
+codes.add(3)
+# AttributeError: 'frozenset' object has no attribute 'add'
+```
+
+It has no `add()`, `remove()`, `discard()`, `pop()`, `clear()` or `update()` methods.
+
+### frozenset methods
+
+Methods that only read or compare still work.
+
+```python
+# First frozenset
+a = frozenset([1, 2, 3])
+# Second frozenset
+b = frozenset([3, 4])
+# All items from both
+print(a.union(b))  # frozenset({1, 2, 3, 4})
+# Common items
+print(a.intersection(b))  # frozenset({3})
+# Items only in a
+print(a.difference(b))  # frozenset({1, 2})
+# Items not common to both
+print(a.symmetric_difference(b))  # frozenset({1, 2, 4})
+# Is every item of a inside this set?
+print(a.issubset({1, 2, 3, 4}))  # True
+# Does a contain 1?
+print(a.issuperset({1}))  # True
+# Do a and b share nothing?
+print(a.isdisjoint(b))  # False
+# copy() gives back the same values
+print(a.copy())  # frozenset({1, 2, 3})
+```
+
+Because it cannot change, a frozenset can be an item inside a set.
+
+```python
+# A set that holds two frozensets
+teams = {frozenset([1, 2]), frozenset([3, 4])}
+# Count the teams
+print(len(teams))  # 2
+# The order inside a team does not matter
+print(frozenset([2, 1]) in teams)  # True
+```
+
+## A common mistake and its fix
+
+**Mistake:** using `update()` to add one word. It adds each letter separately.
+
+```python
+# Start with an empty set
+basket = set()
+# update() treats the word as a group of letters
+basket.update("Pen")
+# Sort the letters so the order is fixed
+print(sorted(basket))  # ['P', 'e', 'n']
+```
+
+**Fix:** use `add()` for one item.
+
+```python
+# Start with an empty set
+basket = set()
+# add() puts in the whole word
+basket.add("Pen")
+# Display the set
+print(basket)  # {'Pen'}
+```
+
+## Exercise and code challenges
+
+Try each challenge in order. The output blocks show what your program should print.
+
+### Challenge 1: Remove repeats
+
+Turn the list `[1, 2, 2, 3, 1]` into a set. Print the set and its length.
+
+**Hint:** use `set()` and `len()`.
+
+```text
+{1, 2, 3}
+3
+```
+
+### Challenge 2: Add and remove
+
+Start with `{1, 2, 3}`. Add `4`. Then add `5` and `6` together. Print the set. Remove `1`, `2` and `3`, then print it. Finally, empty it and print it.
+
+**Hint:** use `add()`, `update()`, `difference_update()` and `clear()`.
+
+```text
+{1, 2, 3, 4, 5, 6}
+{4, 5, 6}
+set()
+```
+
+### Challenge 3: Two classes
+
+Use `maths = {1, 2, 3, 4}` and `science = {3, 4, 5}`. Print the students in either class, in both, only in maths, and in exactly one.
+
+**Hint:** try `|`, `&`, `-` and `^`.
+
+```text
+{1, 2, 3, 4, 5}
+{3, 4}
+{1, 2}
+{1, 2, 5}
+```
+
+### Challenge 4: Shopping total
+
+Loop through `{10, 20, 30}` and print the total price.
+
+**Hint:** start with `total = 0`.
+
+```text
+60
+```
+
+### Challenge 5: True and False
+
+Predict the output of printing `{False, 1, 0, True}` and its length. Then run it.
+
+**Hint:** the first of two equal values stays.
+
+```text
+{False, 1}
+2
+```
+
+### Challenge 6: Frozen codes
+
+Create a frozenset from `[1, 2]`. Print it, then check whether `2` is in it.
+
+**Hint:** use `frozenset()` and `in`.
+
+```text
+frozenset({1, 2})
+True
+```
+
+## Summary
+
+- Use `in` or a loop to read a set.
+- Add with `add()` or `update()`.
+- Remove with `remove()`, `discard()`, `pop()` or `clear()`. `del` deletes the variable.
+- Join and compare with union, intersection, difference and symmetric difference.
+- A frozenset is a set that cannot be changed.
+
+## What's next
+
+Next, learn about **dictionaries**, which store values with labels called keys.

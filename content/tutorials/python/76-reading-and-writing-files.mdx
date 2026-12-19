@@ -1,0 +1,610 @@
+export const metadata = {
+  title: "Python Reading and Writing Files",
+  description: "Learn to read and write text files in Python with open() and with, file modes, reading methods, paths, error handling, CSV, JSON, and binary files.",
+  subject: "Python",
+  difficulty: "Beginner",
+  readingTime: "20 min",
+};
+
+
+Variables disappear when a program ends. **Files** let a program save data permanently and read it back later. Typical uses are notes, logs, settings, and data exchanged with other programs.
+
+## Opening a File with open()
+
+The built-in `open()` function opens a file and returns a **file object**.
+
+```python
+open(file, mode="r", encoding=None)
+```
+
+- `file` is the file's name or path.
+- `mode` says how to open it. The default is `"r"` (read text).
+- `encoding` says how characters are stored. Use `encoding="utf-8"` for text files so they behave the same on every computer.
+
+### File Modes
+
+| Mode | Meaning | If the file does not exist | Existing content |
+| --- | --- | --- | --- |
+| `"r"` | Read (default) | Error | Kept |
+| `"w"` | Write | Created | **Erased** |
+| `"a"` | Append (add at the end) | Created | Kept |
+| `"x"` | Create a new file only | Created | Error if the file exists |
+| `"r+"` | Read and write | Error | Kept |
+
+Add `"t"` for text (the default) or `"b"` for binary, for example `"rb"` or `"wb"`.
+
+## The with Statement
+
+Always close a file when you are finished, so the data is saved and the file is released. The `with` statement does this automatically, even if an error occurs.
+
+**Python code**
+
+```python
+with open("notes.txt", "w", encoding="utf-8") as file:
+    file.write("Line one\n")
+    file.write("Line two\n")
+
+print("Saved")
+print(file.closed)
+```
+
+**Output**
+
+```text
+Saved
+True
+```
+
+After the `with` block, `file.closed` is `True`. Using a closed file raises an error.
+
+**Python code**
+
+```python
+try:
+    file.read()
+except ValueError as error:
+    print(error)
+```
+
+**Output**
+
+```text
+I/O operation on closed file.
+```
+
+Without `with`, you must close the file yourself, and use `try` and `finally` so the file is closed even after an error. The `with` statement is shorter and safer, so prefer it.
+
+```text
+file = open("notes.txt", encoding="utf-8")
+try:
+    content = file.read()
+finally:
+    file.close()
+```
+
+## Writing to a File
+
+### write()
+
+`write()` writes a string and returns the number of characters written. It does **not** add a new line, so include `\n` yourself.
+
+**Python code**
+
+```python
+with open("demo.txt", "w", encoding="utf-8") as file:
+    count = file.write("Hello\n")
+    print(count)
+```
+
+**Output**
+
+```text
+6
+```
+
+### Write Mode Erases Existing Content
+
+**Python code**
+
+```python
+with open("demo.txt", "w", encoding="utf-8") as file:
+    file.write("first\n")
+
+with open("demo.txt", "w", encoding="utf-8") as file:
+    file.write("second\n")
+
+with open("demo.txt", encoding="utf-8") as file:
+    print(repr(file.read()))
+```
+
+**Output**
+
+```text
+'second\n'
+```
+
+The second `"w"` replaced the first content. Use `"a"` to add to a file without losing what is there.
+
+### Appending
+
+**Python code**
+
+```python
+with open("notes.txt", "a", encoding="utf-8") as file:
+    file.write("Line three\n")
+
+with open("notes.txt", encoding="utf-8") as file:
+    print(len(file.readlines()))
+```
+
+**Output**
+
+```text
+3
+```
+
+### writelines() and print()
+
+`writelines()` writes every string in a list. It does not add new lines either.
+
+**Python code**
+
+```python
+lines = ["apple\n", "banana\n", "mango\n"]
+
+with open("fruits.txt", "w", encoding="utf-8") as file:
+    file.writelines(lines)
+    print("Stored in a file", file=file)
+
+with open("fruits.txt", encoding="utf-8") as file:
+    print(file.read().splitlines())
+```
+
+**Output**
+
+```text
+['apple', 'banana', 'mango', 'Stored in a file']
+```
+
+`print(..., file=file)` writes to the file and adds the new line for you.
+
+## Reading from a File
+
+The examples below read `notes.txt`, which now contains three lines.
+
+### read()
+
+`read()` returns the whole file as one string. `repr()` shows the `\n` characters.
+
+**Python code**
+
+```python
+with open("notes.txt", encoding="utf-8") as file:
+    content = file.read()
+
+print(repr(content))
+```
+
+**Output**
+
+```text
+'Line one\nLine two\nLine three\n'
+```
+
+Pass a number to read only that many characters.
+
+**Python code**
+
+```python
+with open("notes.txt", encoding="utf-8") as file:
+    print(file.read(4))
+    print(file.read(4))
+```
+
+**Output**
+
+```text
+Line
+ one
+```
+
+The second call continues from where the first one stopped.
+
+### readline() and readlines()
+
+`readline()` returns one line, including its `\n`. `readlines()` returns a list of all lines.
+
+**Python code**
+
+```python
+with open("notes.txt", encoding="utf-8") as file:
+    print(repr(file.readline()))
+    print(repr(file.readline()))
+
+with open("notes.txt", encoding="utf-8") as file:
+    print(file.readlines())
+```
+
+**Output**
+
+```text
+'Line one\n'
+'Line two\n'
+['Line one\n', 'Line two\n', 'Line three\n']
+```
+
+### Looping Over a File
+
+The best way to process a file line by line is to loop over the file object. It reads one line at a time, so it works for very large files.
+
+**Python code**
+
+```python
+with open("notes.txt", encoding="utf-8") as file:
+    for number, line in enumerate(file, start=1):
+        print(number, line.strip())
+```
+
+**Output**
+
+```text
+1 Line one
+2 Line two
+3 Line three
+```
+
+`strip()` removes the `\n` at the end of each line.
+
+### The File Pointer
+
+A file object keeps a **position**. `tell()` reports it, and `seek()` moves it.
+
+**Python code**
+
+```python
+with open("notes.txt", encoding="utf-8") as file:
+    print(file.read(4))
+    print(file.tell())
+    file.seek(0)
+    print(file.read(4))
+```
+
+**Output**
+
+```text
+Line
+4
+Line
+```
+
+`seek(0)` returns to the start of the file.
+
+In text mode, `tell()` returns an opaque position. For plain English text it equals the number of characters read, but for text such as Hindi or emoji it counts bytes, so do not use it to count characters.
+
+## Handling File Errors
+
+Opening a file can fail. Use `try` and `except` for the common cases.
+
+**Python code**
+
+```python
+try:
+    open("missing.txt", encoding="utf-8")
+except FileNotFoundError:
+    print("File not found")
+
+try:
+    open("notes.txt", "x", encoding="utf-8")
+except FileExistsError:
+    print("File already exists")
+```
+
+**Output**
+
+```text
+File not found
+File already exists
+```
+
+A helpful pattern is a function that returns a default when the file is missing.
+
+**Python code**
+
+```python
+def read_file(path):
+    try:
+        with open(path, encoding="utf-8") as file:
+            return file.read()
+    except FileNotFoundError:
+        return None
+
+
+print(read_file("missing.txt"))
+print(repr(read_file("demo.txt")))
+```
+
+**Output**
+
+```text
+None
+'second\n'
+```
+
+Other errors you may meet are `PermissionError` (no access) and `IsADirectoryError` (the path is a folder).
+
+## Encoding
+
+Text is stored as bytes, and the **encoding** decides how characters map to bytes. UTF-8 handles every language and symbol. If you leave out `encoding`, Python uses the computer's default, which can differ between systems, so always name it.
+
+**Python code**
+
+```python
+text = "₹100 नमस्ते"
+
+with open("unicode.txt", "w", encoding="utf-8") as file:
+    file.write(text)
+
+with open("unicode.txt", encoding="utf-8") as file:
+    print(file.read() == text)
+```
+
+**Output**
+
+```text
+True
+```
+
+## File Paths
+
+A path says where a file is.
+
+- A **relative path** such as `notes.txt` or `data/notes.txt` starts from the program's current working directory. You can see it with `os.getcwd()`.
+- An **absolute path** such as `/home/riya/notes.txt` or `C:\Users\Riya\notes.txt` starts from the root of the drive.
+
+On Windows, backslashes in a normal string need escaping. Use a raw string (`r"C:\Users\Riya\notes.txt"`) or forward slashes, which Python also accepts on Windows.
+
+### Using pathlib
+
+The `pathlib` module treats paths as objects and works on every operating system. The `/` operator joins parts of a path.
+
+**Python code**
+
+```python
+from pathlib import Path
+
+path = Path("notes.txt")
+
+print(path.exists())
+print(path.is_file())
+print(path.name)
+print(path.stem)
+print(path.suffix)
+print(Path("missing.txt").exists())
+print(Path("data") / "info.txt")
+```
+
+**Output**
+
+```text
+True
+True
+notes.txt
+notes
+.txt
+False
+data/info.txt
+```
+
+On Windows, the last line prints `data\info.txt`.
+
+`Path` also has short methods for reading and writing a whole text file.
+
+**Python code**
+
+```python
+greeting = Path("greeting.txt")
+
+print(greeting.write_text("Hello, Path!", encoding="utf-8"))
+print(greeting.read_text(encoding="utf-8"))
+```
+
+**Output**
+
+```text
+12
+Hello, Path!
+```
+
+### Working with Folders
+
+**Python code**
+
+```python
+import os
+from pathlib import Path
+
+os.makedirs("data", exist_ok=True)
+Path("data/info.txt").write_text("Some data", encoding="utf-8")
+
+print(os.listdir("data"))
+print(Path("data").is_dir())
+```
+
+**Output**
+
+```text
+['info.txt']
+True
+```
+
+`exist_ok=True` stops an error if the folder already exists.
+
+## Practical Example: Counting Words
+
+**Python code**
+
+```python
+with open("story.txt", "w", encoding="utf-8") as file:
+    file.write("Python is fun\n")
+    file.write("Python is powerful\n")
+
+counts = {}
+
+with open("story.txt", encoding="utf-8") as file:
+    for line in file:
+        for word in line.split():
+            word = word.lower()
+            counts[word] = counts.get(word, 0) + 1
+
+print(counts)
+```
+
+**Output**
+
+```text
+{'python': 2, 'is': 2, 'fun': 1, 'powerful': 1}
+```
+
+## Working with CSV Files
+
+**CSV** (comma-separated values) stores table data as text, one row per line. The `csv` module handles commas and quotes correctly. Open the file with `newline=""`, as the module requires.
+
+**Python code**
+
+```python
+import csv
+
+rows = [["name", "score"], ["Riya", 95], ["Aarav", 88]]
+
+with open("scores.csv", "w", newline="", encoding="utf-8") as file:
+    writer = csv.writer(file)
+    writer.writerows(rows)
+
+with open("scores.csv", newline="", encoding="utf-8") as file:
+    for row in csv.reader(file):
+        print(row)
+```
+
+**Output**
+
+```text
+['name', 'score']
+['Riya', '95']
+['Aarav', '88']
+```
+
+Every value is read back as a **string**, so convert numbers with `int()` or `float()`. `DictReader` uses the first row as keys.
+
+**Python code**
+
+```python
+with open("scores.csv", newline="", encoding="utf-8") as file:
+    for row in csv.DictReader(file):
+        print(row["name"], int(row["score"]) + 1)
+```
+
+**Output**
+
+```text
+Riya 96
+Aarav 89
+```
+
+## Working with JSON Files
+
+**JSON** is a common format for saving structured data such as dictionaries and lists. `json.dump()` writes it, and `json.load()` reads it back.
+
+**Python code**
+
+```python
+import json
+
+data = {"name": "Riya", "skills": ["Python", "SQL"]}
+
+with open("profile.json", "w", encoding="utf-8") as file:
+    json.dump(data, file, indent=2)
+
+with open("profile.json", encoding="utf-8") as file:
+    loaded = json.load(file)
+
+print(loaded["skills"])
+print(loaded == data)
+print(json.dumps(data))
+```
+
+**Output**
+
+```text
+['Python', 'SQL']
+True
+{"name": "Riya", "skills": ["Python", "SQL"]}
+```
+
+`json.dumps()` and `json.loads()` (with an `s`) convert to and from a string instead of a file.
+
+## Binary Files
+
+Use `"rb"` and `"wb"` for files that are not text, such as images or PDFs. You read and write `bytes` objects, and no encoding is used.
+
+**Python code**
+
+```python
+with open("data.bin", "wb") as file:
+    file.write(bytes([72, 105]))
+
+with open("data.bin", "rb") as file:
+    print(file.read())
+```
+
+**Output**
+
+```text
+b'Hi'
+```
+
+## Deleting Files
+
+**Python code**
+
+```python
+import os
+import shutil
+from pathlib import Path
+
+for name in ["notes.txt", "demo.txt", "fruits.txt", "unicode.txt",
+             "greeting.txt", "story.txt", "scores.csv", "profile.json", "data.bin"]:
+    os.remove(name)
+
+shutil.rmtree("data")
+
+print(Path("notes.txt").exists())
+print(Path("data").exists())
+```
+
+**Output**
+
+```text
+False
+False
+```
+
+`os.remove()` deletes a file, `Path.unlink()` does the same, and `shutil.rmtree()` deletes a folder with everything inside it. Deleted files do not go to the recycle bin, so be careful.
+
+## Practice Exercises
+
+1. Write your name and age to `profile.txt`, then read it back and print it.
+2. Append the current line count to a log file each time a script runs.
+3. Read a file and print only the lines that contain a given word.
+4. Copy one text file into another, in upper case.
+5. Save a list of dictionaries to a JSON file and load it again.
+6. Write a function that returns the number of lines in a file, or `-1` if it does not exist.
+
+## Key Points
+
+- Open files with `with open(...)`, so they close automatically.
+- `"r"` reads, `"w"` erases and writes, `"a"` appends, and `"x"` creates a new file.
+- `write()` does not add new lines, so add `\n` yourself.
+- Loop over the file object to read large files line by line.
+- Always give `encoding="utf-8"` for text files.
+- Handle `FileNotFoundError` and other file errors with `try` and `except`.
+- Use `pathlib` for paths, `csv` for tables, and `json` for structured data.

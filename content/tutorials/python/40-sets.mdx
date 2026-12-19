@@ -1,0 +1,305 @@
+export const metadata = {
+  title: "Python Sets: Basics",
+  description: "Learn what sets are, how to create them, why they remove duplicates, and how they treat 1, 0, True and False.",
+  subject: "Python",
+  difficulty: "Beginner",
+  readingTime: "10 min",
+};
+
+## What are collections in Python?
+
+A **collection** is a single value that holds many values together.
+
+Python has four built-in collection types that you will use often:
+
+- **List**: an ordered group that you can change.
+- **Tuple**: an ordered group that you cannot change.
+- **Set**: an unordered group with no repeated values.
+- **Dictionary**: a group of pairs, where each **key** (a label) points to a value.
+
+## What is a set in Python?
+
+A **set** is a collection that stores unique values. **Unique** means each value appears only once. A set does not keep your values in any fixed order.
+
+## Why do we use sets?
+
+- To remove repeated values, such as a roll number entered twice.
+- To check quickly whether a value is present.
+- To compare two groups, such as students in two clubs.
+
+## What is the syntax of a set?
+
+You write the values inside curly brackets `{}` and separate them with commas.
+
+```text
+set_name = {value1, value2, value3}
+```
+
+- `set_name` is the variable that stores the set.
+- `=` puts the set into the variable.
+- `{}` holds the values.
+- `,` separates one value from the next.
+
+## How to create a set
+
+```python
+# Keep three token numbers in one variable
+tokens = {10, 20, 30}
+# Display the whole set
+print(tokens)  # {10, 20, 30}
+# type() tells us what kind of value this is
+print(type(tokens))  # <class 'set'>
+```
+
+A `class` is Python's name for a type of value.
+
+## What are set items and their properties?
+
+Each value inside a set is called an **item**.
+
+Set items have these **properties** (features):
+
+1. They are **unordered**.
+2. They are **unchangeable***.
+3. They are **unindexed**.
+4. They **do not allow duplicates**.
+
+The star on "unchangeable" means there is a catch. You cannot edit an item, but you can remove items and add new ones.
+
+## What do unordered, unchangeable* and unindexed mean?
+
+### Unordered
+
+**Unordered** means the items have no fixed position. Python may show them in a different order from the one you typed.
+
+```python
+# Type the numbers in a mixed order
+numbers = {3, 1, 2}
+# Python does not keep the order we typed
+print(numbers)  # {1, 2, 3}
+```
+
+Small whole numbers often look sorted, but this is not promised. Text can appear in a different order each time you run the program.
+
+To show text in a fixed order, use `sorted()`. It gives back a sorted list, written with square brackets `[]`.
+
+```python
+# A set of fruit names
+fruits = {"mango", "apple", "banana"}
+# sorted() arranges the names from A to Z
+print(sorted(fruits))  # ['apple', 'banana', 'mango']
+```
+
+### Unchangeable*
+
+You cannot replace an item directly. You can remove the old item and add the new one. A **method** is a command that belongs to a value, written after a dot.
+
+```python
+# Subject codes chosen by a student
+codes = {1, 2}
+# Take out the old code
+codes.remove(2)
+# Put in the new code
+codes.add(3)
+# The set now holds the new code
+print(codes)  # {1, 3}
+```
+
+### Unindexed
+
+An **index** is a position number. Sets have no positions, so you cannot ask for the first or second item.
+
+This example shows an error on purpose.
+
+```python
+# A set of marks
+marks = {70, 80, 90}
+# Try to get the first item
+print(marks[0])
+# TypeError: 'set' object is not subscriptable
+```
+
+**Not subscriptable** means you cannot use `[]` to pick an item.
+
+### No duplicates
+
+A **duplicate** is a value that appears more than once. A set keeps only one copy.
+
+```python
+# The number 20 is typed twice
+tokens = {10, 20, 20, 30}
+# Only one 20 is kept
+print(tokens)  # {10, 20, 30}
+```
+
+## How to check the set length and print it
+
+The **length** is the number of items. Use `len()` to find it.
+
+```python
+# The number 20 is typed twice
+tokens = {10, 20, 20, 30}
+# Display the set
+print(tokens)  # {10, 20, 30}
+# len() counts only the unique items
+print(len(tokens))  # 3
+```
+
+## How to create a set with one item
+
+Write one value inside curly brackets. A comma is not needed, unlike a one-item tuple.
+
+```python
+# A set with a single fruit
+one_fruit = {"apple"}
+# Display the set
+print(one_fruit)  # {'apple'}
+# It holds one item
+print(len(one_fruit))  # 1
+```
+
+## Can we create an empty set?
+
+Yes, but you must use `set()`. Empty curly brackets `{}` create an empty dictionary.
+
+```python
+# set() creates an empty set
+empty_set = set()
+# Display it
+print(empty_set)  # set()
+# Empty curly brackets do not create a set
+not_a_set = {}
+# This is a dictionary
+print(type(not_a_set))  # <class 'dict'>
+```
+
+## What data types can set items be?
+
+A **data type** is the kind of a value, such as:
+
+- `str`: text, such as `"Riya"`
+- `int`: a whole number, such as `85`
+- `float`: a number with a decimal point, such as `92.5`
+- `bool`: `True` or `False`
+
+```python
+# A set with mixed types
+record = {"Riya", 12, 92.5, True}
+# Count the items
+print(len(record))  # 4
+```
+
+A set can hold a tuple of fixed values, but it cannot hold a list, a dictionary or an ordinary set. Those can change. Set items must be **hashable**. For now, read that as "a fixed value that Python can safely look up".
+
+This example shows an error on purpose.
+
+```python
+# Try to put a list inside a set
+data = {[1, 2]}
+# TypeError: unhashable type: 'list'
+```
+
+Python 3.14 and later words this error as `cannot use 'list' as a set element (unhashable type: 'list')`.
+
+## What is the set constructor?
+
+A **constructor** creates a new value of a certain type. `set()` creates a set from another group of values.
+
+```python
+# Note the double round brackets: the inner pair is a tuple
+numbers = set((1, 2, 3))
+# Display the new set
+print(numbers)  # {1, 2, 3}
+# A list with a repeated roll number
+roll_list = [5, 6, 5]
+# set() removes the repeat
+print(set(roll_list))  # {5, 6}
+# set() splits text into letters
+letters = set("BOOK")
+# Each letter is kept once
+print(sorted(letters))  # ['B', 'K', 'O']
+```
+
+## Set compared with other collections
+
+| Feature | List | Tuple | Set | Dictionary |
+| --- | --- | --- | --- | --- |
+| Written with | `[]` | `()` | `{}` | `{key: value}` |
+| Ordered | Yes | Yes | No | Yes (Python 3.7 and later) |
+| Can you change it? | Yes | No | Yes, you can add and remove | Yes |
+| Allows duplicates | Yes | Yes | No | No duplicate keys (values can repeat) |
+| How to get a value | By index | By index | No index, check with `in` | By key |
+| Example use | Shopping list | Days of the week | Unique roll numbers | Names with marks |
+
+## How does a set treat 1, 0, True and False?
+
+In Python, `True` is equal to `1`, and `False` is equal to `0`. A set does not keep equal values twice. **The value written first is the one that stays.**
+
+```python
+# 1 comes before True, so 1 stays
+print({1, True, 2})  # {1, 2}
+# True comes before 1, so True stays
+print({True, 1, 2})  # {True, 2}
+# 0 comes before False, so 0 stays
+print({0, False})  # {0}
+# False comes before 0, so False stays
+print({False, 0})  # {False}
+# All four together give only two items
+print({0, True, False, 1})  # {0, True}
+# in checks for a value, and 1 equals True
+print(1 in {True})  # True
+# Text "1" is not the number 1
+print(len({1, "1", True, "True"}))  # 3
+```
+
+## A common mistake and its fix
+
+**Mistake:** using `{}` to start an empty set. This example shows an error on purpose.
+
+```python
+# This creates an empty dictionary
+tokens = {}
+# Dictionaries have no add() method
+tokens.add(1)
+# AttributeError: 'dict' object has no attribute 'add'
+```
+
+**Fix:** use `set()`.
+
+```python
+# Create an empty set
+tokens = set()
+# Add a token number
+tokens.add(1)
+# Display the set
+print(tokens)  # {1}
+```
+
+## Exercise
+
+1. Create a set named `tokens` with the values `10`, `20`, `20` and `30`.
+2. Print the set and its length.
+3. Create an empty set named `basket`, and print it.
+4. Print the length of `{1, True}`.
+
+**Hint:** duplicates are kept only once, and `True` equals `1`.
+
+```text
+{10, 20, 30}
+3
+set()
+1
+```
+
+## Summary
+
+- A set is an unordered collection of unique values.
+- Create a set with `{}`, or with `set()`.
+- An empty set must be written as `set()`.
+- Sets have no index.
+- Use `len()` to count the items.
+- `True` equals `1`, and `False` equals `0`.
+
+## What's next
+
+Next, read **Python Sets: Operations** to add, remove, loop over and join sets.

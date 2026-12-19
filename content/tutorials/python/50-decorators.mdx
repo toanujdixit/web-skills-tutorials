@@ -1,0 +1,272 @@
+export const metadata = {
+  title: "Python Decorators",
+  description: "Learn Python decorators: basic decorators, decorators with arguments, multiple decorators, and preserving function metadata with functools.wraps.",
+  subject: "Python",
+  difficulty: "Intermediate",
+  readingTime: "12 min",
+};
+
+
+A **decorator** adds behavior to a function without changing the function's own code. It is useful for logging, checking permissions, timing, and caching.
+
+## Before You Start
+
+Decorators rely on two ideas from earlier lessons:
+
+- Functions are objects. You can store them in variables and pass them as arguments.
+- A function can define another function inside itself and return it.
+
+**Python code**
+
+```python
+def shout(text):
+    return text.upper()
+
+speak = shout
+
+print(speak("hello"))
+```
+
+**Output**
+
+```text
+HELLO
+```
+
+## A Basic Decorator
+
+A decorator is a function that takes a function and returns a new function.
+
+**Python code**
+
+```python
+def my_decorator(func):
+    def wrapper():
+        print("Before the function")
+        func()
+        print("After the function")
+    return wrapper
+
+@my_decorator
+def say_hello():
+    print("Hello!")
+
+say_hello()
+```
+
+**Output**
+
+```text
+Before the function
+Hello!
+After the function
+```
+
+The `@my_decorator` line is shorthand for:
+
+```python
+say_hello = my_decorator(say_hello)
+```
+
+### Functions with Arguments and Return Values
+
+Make the wrapper accept `*args` and `**kwargs`, so it can wrap any function, and return the original result.
+
+**Python code**
+
+```python
+def log_call(func):
+    def wrapper(*args, **kwargs):
+        print(f"Calling {func.__name__} with {args} {kwargs}")
+        result = func(*args, **kwargs)
+        return result
+    return wrapper
+
+@log_call
+def add(a, b):
+    return a + b
+
+print(add(2, 3))
+```
+
+**Output**
+
+```text
+Calling add with (2, 3) {}
+5
+```
+
+## Decorators with Arguments
+
+To give a decorator its own settings, add one more level: an outer function that takes the settings and returns the real decorator.
+
+**Python code**
+
+```python
+def repeat(times):
+    def decorator(func):
+        def wrapper(*args, **kwargs):
+            for _ in range(times):
+                func(*args, **kwargs)
+        return wrapper
+    return decorator
+
+@repeat(3)
+def greet(name):
+    print(f"Hello, {name}!")
+
+greet("Riya")
+```
+
+**Output**
+
+```text
+Hello, Riya!
+Hello, Riya!
+Hello, Riya!
+```
+
+`@repeat(3)` first calls `repeat(3)`, which returns `decorator`. That decorator is then applied to `greet`.
+
+## Multiple Decorators
+
+You can stack decorators. They are applied from the bottom up, so the decorator nearest the function wraps it first.
+
+**Python code**
+
+```python
+def bold(func):
+    def wrapper():
+        return "<b>" + func() + "</b>"
+    return wrapper
+
+def italic(func):
+    def wrapper():
+        return "<i>" + func() + "</i>"
+    return wrapper
+
+@bold
+@italic
+def text():
+    return "Python"
+
+print(text())
+```
+
+**Output**
+
+```text
+<b><i>Python</i></b>
+```
+
+`@italic` wraps `text` first, then `@bold` wraps the result. When called, the outermost decorator runs first.
+
+**Python code**
+
+```python
+def decorator_a(func):
+    def wrapper():
+        print("A before")
+        func()
+        print("A after")
+    return wrapper
+
+def decorator_b(func):
+    def wrapper():
+        print("B before")
+        func()
+        print("B after")
+    return wrapper
+
+@decorator_a
+@decorator_b
+def run():
+    print("Running")
+
+run()
+```
+
+**Output**
+
+```text
+A before
+B before
+Running
+B after
+A after
+```
+
+## Preserving Function Metadata
+
+A decorated function is really the `wrapper`, so it loses its original name and docstring.
+
+**Python code**
+
+```python
+def my_decorator(func):
+    def wrapper(*args, **kwargs):
+        """Wrapper docstring"""
+        return func(*args, **kwargs)
+    return wrapper
+
+@my_decorator
+def add(a, b):
+    """Add two numbers."""
+    return a + b
+
+print(add.__name__)
+print(add.__doc__)
+```
+
+**Output**
+
+```text
+wrapper
+Wrapper docstring
+```
+
+Fix this with `@wraps(func)` from the `functools` module.
+
+**Python code**
+
+```python
+from functools import wraps
+
+def my_decorator(func):
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        return func(*args, **kwargs)
+    return wrapper
+
+@my_decorator
+def add(a, b):
+    """Add two numbers."""
+    return a + b
+
+print(add.__name__)
+print(add.__doc__)
+```
+
+**Output**
+
+```text
+add
+Add two numbers.
+```
+
+Always add `@wraps(func)` when you write a decorator. It keeps help text, debugging, and tools that read function names working correctly.
+
+## Practice Exercises
+
+1. Write a decorator that prints `"Start"` before and `"End"` after a function runs.
+2. Write `@repeat(n)` and use it on a function that prints a message.
+3. Add `@wraps` to your decorators.
+
+## Key Points
+
+- A decorator takes a function and returns a new function.
+- `@name` above a function is shorthand for `func = name(func)`.
+- Use `*args` and `**kwargs` in the wrapper to support any function.
+- A decorator with arguments needs three nested functions.
+- Stacked decorators apply from the bottom up.
+- Use `functools.wraps` to preserve the original metadata.

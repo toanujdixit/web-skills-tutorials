@@ -1,0 +1,200 @@
+export const metadata = {
+  title: "Python Break and Continue",
+  description: "Learn how to use the break and continue statements to control Python loops, with examples.",
+  subject: "Python",
+  difficulty: "Beginner",
+  readingTime: "6 min",
+};
+
+
+`break` and `continue` change the normal flow of a loop. Both work in `for` loops and `while` loops.
+
+## What Is break?
+
+`break` ends the loop immediately. Python then runs the first statement after the loop.
+
+### Uses of break
+
+- Stop searching once an item is found.
+- Exit a loop when a condition is met.
+- End a loop that would otherwise run forever.
+
+### Example: Stop at a Number
+
+**Python code**
+
+```python
+for number in range(1, 10):
+    if number == 5:
+        break
+    print(number)
+
+print("Loop ended")
+```
+
+**Output**
+
+```text
+1
+2
+3
+4
+Loop ended
+```
+
+### Example: Search a List
+
+**Python code**
+
+```python
+countries = ["Japan", "Brazil", "India", "Canada", "France"]
+
+for country in countries:
+    if country == "India":
+        print("India found")
+        break
+    print("Checked:", country)
+```
+
+**Output**
+
+```text
+Checked: Japan
+Checked: Brazil
+India found
+```
+
+### Example: break in a while Loop
+
+**Python code**
+
+```python
+count = 1
+
+while True:
+    print(count)
+    if count == 3:
+        break
+    count += 1
+```
+
+**Output**
+
+```text
+1
+2
+3
+```
+
+## What Is continue?
+
+`continue` skips the rest of the current pass and moves to the next one. The loop itself keeps running.
+
+### Uses of continue
+
+- Skip values you do not want to process.
+- Ignore empty or invalid data.
+- Avoid deeply nested `if` blocks.
+
+### Example: Print Only Odd Numbers
+
+**Python code**
+
+```python
+for number in range(1, 8):
+    if number % 2 == 0:
+        continue
+    print(number)
+```
+
+**Output**
+
+```text
+1
+3
+5
+7
+```
+
+### Example: Skip a Character
+
+**Python code**
+
+```python
+for letter in "PYTHON":
+    if letter == "H":
+        continue
+    print(letter, end="")
+```
+
+**Output**
+
+```text
+PYTON
+```
+
+### Example: Skip Empty Names
+
+**Python code**
+
+```python
+names = ["Riya", "", "Aarav", ""]
+
+for name in names:
+    if not name:
+        continue
+    print(name)
+```
+
+**Output**
+
+```text
+Riya
+Aarav
+```
+
+### Take Care in while Loops
+
+In a `while` loop, update the counter before `continue`. Otherwise the loop may never end.
+
+**Python code**
+
+```python
+count = 0
+
+while count < 5:
+    count += 1
+    if count == 3:
+        continue
+    print(count)
+```
+
+**Output**
+
+```text
+1
+2
+4
+5
+```
+
+## break and continue Compared
+
+| Statement | Effect | Loop keeps running? |
+| --- | --- | --- |
+| `break` | Leaves the loop | No |
+| `continue` | Skips to the next pass | Yes, if passes remain |
+
+In nested loops, both affect only the loop that directly contains them.
+
+## Practice Exercises
+
+1. Print numbers from 1 to 20, and stop at the first number divisible by 7.
+2. Print numbers from 1 to 15, skipping multiples of 3.
+3. Print the characters of `"hello world"` without the spaces.
+
+## Key Points
+
+- Use `break` to leave a loop early.
+- Use `continue` to skip one pass.
+- Both are usually placed inside an `if` statement.

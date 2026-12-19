@@ -1,0 +1,186 @@
+export const metadata = {
+  title: "Python Recursion",
+  description: "Learn recursion in Python: base case, recursive case, factorial, recursion limits, and the Fibonacci sequence.",
+  subject: "Python",
+  difficulty: "Intermediate",
+  readingTime: "8 min",
+};
+
+
+## What Is Recursion?
+
+**Recursion** is when a function calls itself to solve a smaller version of the same problem. It suits problems that can be broken into similar, smaller pieces.
+
+**Python code**
+
+```python
+def countdown(n):
+    if n == 0:
+        print("Go!")
+    else:
+        print(n)
+        countdown(n - 1)
+
+countdown(3)
+```
+
+**Output**
+
+```text
+3
+2
+1
+Go!
+```
+
+## Base Case and Recursive Case
+
+Every recursive function needs two parts:
+
+- **Base case:** the simplest situation, which returns an answer directly and stops the recursion.
+- **Recursive case:** the function calls itself with a smaller or simpler input, moving toward the base case.
+
+In `countdown`, `n == 0` is the base case, and `countdown(n - 1)` is the recursive case.
+
+### Example: Factorial
+
+The factorial of `n` (written `n!`) is `n × (n-1) × ... × 1`. So `5! = 5 × 4!`, and `1! = 1`.
+
+**Python code**
+
+```python
+def factorial(n):
+    if n <= 1:               # base case
+        return 1
+    return n * factorial(n - 1)   # recursive case
+
+print(factorial(5))
+```
+
+**Output**
+
+```text
+120
+```
+
+Here is how `factorial(3)` unfolds:
+
+```text
+factorial(3) = 3 * factorial(2)
+             = 3 * (2 * factorial(1))
+             = 3 * (2 * 1)
+             = 6
+```
+
+### Example: Sum of a List
+
+**Python code**
+
+```python
+def sum_list(items):
+    if not items:
+        return 0
+    return items[0] + sum_list(items[1:])
+
+print(sum_list([1, 2, 3, 4]))
+```
+
+**Output**
+
+```text
+10
+```
+
+## Recursion Limit
+
+If a function never reaches its base case, it keeps calling itself until Python stops it with a `RecursionError`. Python limits the call depth to protect memory.
+
+**Python code**
+
+```python
+import sys
+
+print(sys.getrecursionlimit())
+```
+
+**Output**
+
+```text
+1000
+```
+
+This is the default limit. For very deep problems, a loop is a safer choice.
+
+## Fibonacci Sequence
+
+In the **Fibonacci sequence**, each number is the sum of the two before it, starting with `0` and `1`:
+
+```text
+0, 1, 1, 2, 3, 5, 8, 13, 21, 34, ...
+```
+
+The base cases are `fib(0) = 0` and `fib(1) = 1`.
+
+**Python code**
+
+```python
+def fib(n):
+    if n < 2:
+        return n
+    return fib(n - 1) + fib(n - 2)
+
+print([fib(i) for i in range(10)])
+```
+
+**Output**
+
+```text
+[0, 1, 1, 2, 3, 5, 8, 13, 21, 34]
+```
+
+### Making It Faster
+
+This version recalculates the same values many times, so it becomes very slow for larger `n`. Adding `@cache` from `functools` stores earlier results.
+
+**Python code**
+
+```python
+from functools import cache
+
+@cache
+def fib(n):
+    if n < 2:
+        return n
+    return fib(n - 1) + fib(n - 2)
+
+print(fib(50))
+```
+
+**Output**
+
+```text
+12586269025
+```
+
+`@cache` is available in Python 3.9 and later. A loop or a generator (see the next lesson) is another good way to build Fibonacci numbers.
+
+## Recursion or Loop?
+
+| Recursion | Loop |
+| --- | --- |
+| Natural for nested or tree-like data | Natural for simple repetition |
+| Each call uses extra memory | Uses constant memory |
+| Limited by the recursion limit | No depth limit |
+
+## Practice Exercises
+
+1. Write a recursive function that returns `base ** exponent`.
+2. Write a recursive function that counts the digits in a number.
+3. Write a recursive function that checks whether a word is a palindrome.
+
+## Key Points
+
+- A recursive function calls itself on a smaller problem.
+- It needs a base case to stop, and a recursive case that moves toward it.
+- Python limits recursion depth, by default to 1000 calls.
+- Use `@cache` to speed up repeated calculations.

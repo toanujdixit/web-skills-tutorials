@@ -1,0 +1,273 @@
+export const metadata = {
+  title: "Python Tuples: Basics",
+  description: "Learn what tuples are, how to create them, their properties, and how they compare with other collections.",
+  subject: "Python",
+  difficulty: "Beginner",
+  readingTime: "9 min",
+};
+
+## What are collections in Python?
+
+A **collection** is a single value that holds many values together.
+
+Python has four built-in collection types that you will use often:
+
+- **List**: an ordered group that you can change.
+- **Tuple**: an ordered group that you cannot change.
+- **Set**: an unordered group with no repeated values.
+- **Dictionary**: a group of pairs, where each **key** (a label) points to a value.
+
+## What is a tuple in Python?
+
+A **tuple** is a collection that stores several values in a fixed order. Once you create it, you cannot change it.
+
+## Why do we use tuples?
+
+- To keep related values together, such as a student's name and marks.
+- To protect data that should not change, such as the days of the week.
+- To stop accidental edits.
+
+## What is the syntax of a tuple?
+
+You write the values inside round brackets `()` and separate them with commas.
+
+```text
+tuple_name = (value1, value2, value3)
+```
+
+- `tuple_name` is the variable that stores the tuple.
+- `=` puts the tuple into the variable.
+- `()` holds the values.
+- `,` separates one value from the next. The comma is what really makes a tuple.
+
+## How to create tuples
+
+```python
+# Keep three colour names in one variable
+colors = ("red", "green", "blue")
+# Display the whole tuple
+print(colors)  # ('red', 'green', 'blue')
+# type() tells us what kind of value this is
+print(type(colors))  # <class 'tuple'>
+```
+
+A `class` is Python's name for a type of value.
+
+You can also leave out the round brackets. This is called **packing**.
+
+```python
+# The commas pack these three prices into one tuple
+prices = 10, 20, 30
+# Python adds the brackets when it prints
+print(prices)  # (10, 20, 30)
+```
+
+## What are tuple items and their properties?
+
+Each value inside a tuple is called an **item**. Each item has a position number called an **index**. Counting starts at `0`.
+
+```python
+# A shopping list
+shopping = ("milk", "bread", "eggs")
+# Index 0 is the first item
+print(shopping[0])  # milk
+# Index 1 is the second item
+print(shopping[1])  # bread
+```
+
+Tuple items have these **properties** (features):
+
+1. They are **ordered**.
+2. They are **unchangeable**.
+3. They **allow duplicates**.
+
+## What do ordered, unchangeable and duplicate mean?
+
+### Ordered
+
+**Ordered** means the items stay in the order you wrote them. It does not mean sorted.
+
+```python
+# Marks in the order the tests were taken
+marks = (72, 95, 88)
+# The order stays the same
+print(marks)  # (72, 95, 88)
+# == checks whether two values are equal, and order matters
+print((1, 2, 3) == (3, 2, 1))  # False
+```
+
+### Unchangeable
+
+**Unchangeable** means you cannot add, remove or replace items after the tuple is created. This is also called **immutable**.
+
+This example shows an error on purpose.
+
+```python
+# Create a tuple of colours
+colors = ("red", "green", "blue")
+# Try to replace the first item
+colors[0] = "yellow"
+# TypeError: 'tuple' object does not support item assignment
+```
+
+### Allows duplicates
+
+A **duplicate** is a value that appears more than once. A tuple keeps every copy.
+
+```python
+# Two tests have the same mark
+marks = (80, 90, 80)
+# Both copies of 80 are kept
+print(marks)  # (80, 90, 80)
+```
+
+## How to check the tuple length
+
+The **length** is the number of items. Use `len()` to find it.
+
+```python
+# Fruits to buy
+fruits = ("apple", "banana", "mango", "apple")
+# len() counts every item, including duplicates
+print(len(fruits))  # 4
+```
+
+## How to create a tuple with one item
+
+You must add a comma after the single item.
+
+```python
+# The comma makes this a tuple
+one_fruit = ("apple",)
+# Check its type
+print(type(one_fruit))  # <class 'tuple'>
+# Without the comma, this is only text
+not_a_tuple = ("apple")
+# str means a string, which is text
+print(type(not_a_tuple))  # <class 'str'>
+```
+
+## Can we create an empty tuple?
+
+Yes. An **empty tuple** has no items.
+
+```python
+# Empty round brackets make an empty tuple
+empty_one = ()
+# tuple() with nothing inside does the same
+empty_two = tuple()
+# Display the first one
+print(empty_one)  # ()
+# Display the second one
+print(empty_two)  # ()
+# It has no items
+print(len(empty_one))  # 0
+```
+
+## What data types can tuple items be?
+
+A **data type** is the kind of a value. Tuple items can be of any data type.
+
+- `str`: text, such as `"Riya"`
+- `int`: a whole number, such as `85`
+- `float`: a number with a decimal point, such as `92.5`
+- `bool`: `True` or `False`
+
+```python
+# Name, roll number, percentage and pass status
+student = ("Riya", 12, 92.5, True)
+# Display the whole record
+print(student)  # ('Riya', 12, 92.5, True)
+```
+
+A tuple can also hold a list. A list is written with `[]` and can be changed.
+
+```python
+# A name and a list of things to carry
+record = ("Asha", ["pen", "book"])
+# append() adds a value to the end of the list
+record[1].append("bag")
+# The tuple holds the same list, but the list has changed
+print(record)  # ('Asha', ['pen', 'book', 'bag'])
+```
+
+## What is the tuple constructor?
+
+A **constructor** creates a new value of a certain type. `tuple()` creates a tuple from another group of values.
+
+```python
+# Note the double round brackets
+colors = tuple(("red", "green", "blue"))
+# Display the new tuple
+print(colors)  # ('red', 'green', 'blue')
+# Turn a list into a tuple
+items = tuple(["milk", "bread"])
+# The square brackets become round brackets
+print(items)  # ('milk', 'bread')
+# Turn text into a tuple of letters
+letters = tuple("CAT")
+# Each letter is now one item
+print(letters)  # ('C', 'A', 'T')
+```
+
+## Tuple compared with other collections
+
+| Feature | List | Tuple | Set | Dictionary |
+| --- | --- | --- | --- | --- |
+| Written with | `[]` | `()` | `{}` | `{key: value}` |
+| Ordered | Yes | Yes | No | Yes (Python 3.7 and later) |
+| Can you change it? | Yes | No | Yes, you can add and remove | Yes |
+| Allows duplicates | Yes | Yes | No | No duplicate keys (values can repeat) |
+| How to get a value | By index | By index | No index, check with `in` | By key |
+| Example use | Shopping list | Days of the week | Unique roll numbers | Item prices |
+
+## A common mistake and its fix
+
+**Mistake:** forgetting the comma in a one-item tuple. This example shows an error on purpose.
+
+```python
+# This is a number, not a tuple
+price = (50)
+# Numbers have no length
+print(len(price))
+# TypeError: object of type 'int' has no len()
+```
+
+**Fix:** add a comma.
+
+```python
+# The comma makes a one-item tuple
+price = (50,)
+# Now len() works
+print(len(price))  # 1
+```
+
+## Exercise
+
+1. Create a tuple named `prices` with the values `40`, `25`, `60`, `25` and `90`.
+2. Print the tuple and its length.
+3. Print the first item.
+4. Create a one-item tuple named `gift` that holds `"Pen"`.
+5. Print `gift` and its type.
+
+**Hint:** the first index is `0`. Don't forget the comma in `gift`.
+
+```text
+(40, 25, 60, 25, 90)
+5
+40
+('Pen',)
+<class 'tuple'>
+```
+
+## Summary
+
+- A tuple is ordered, unchangeable and allows duplicates.
+- Create a tuple with commas, usually inside `()`.
+- A one-item tuple needs a comma.
+- Use `len()` to count the items.
+- Items can be of any data type.
+
+## What's next
+
+Next, read **Python Tuples: Operations** to access, unpack, loop over and join tuples.

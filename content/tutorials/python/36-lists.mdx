@@ -1,718 +1,241 @@
-
 export const metadata = {
-  title: "Python Lists",
-  description:
-    "Learn how to create, access, modify, insert, extend, remove, sort, copy, and loop through Python lists. Understand list indexing, slicing, list comprehension, and more.",
+  title: "Python Lists: Basics",
+  description: "Learn what lists are, how to create them, their properties, and how they compare with other collections.",
   subject: "Python",
   difficulty: "Beginner",
-  readingTime: "10 min read",
+  readingTime: "9 min",
 };
 
-## What Is a List?
+## What are collections in Python?
 
-A **list** is a collection that stores multiple items in one variable. Lists are useful for keeping related values together, such as names, scores, or products.
+A **collection** is a single value that holds many values together.
 
-A list is created using square brackets `[]`. Each value inside it is called a **list item** or **element**.
+Python has four built-in collection types that you will use often:
 
-**Python code**
+- **List**: an ordered group that you can change.
+- **Tuple**: an ordered group that you cannot change.
+- **Set**: an unordered group with no repeated values.
+- **Dictionary**: a group of pairs, where each **key** (a label) points to a value.
 
-```python
-colors = ["red", "green", "blue"]
-print(colors)
-```
+## What is a list in Python?
 
-**Output**
+A **list** is a collection that stores several values in order. You can change it after you create it.
+
+## Why do we use lists?
+
+- To keep a shopping list that grows and shrinks.
+- To store the marks of a class.
+- To sort, search and update many values.
+
+## What is the syntax of a list?
+
+You write the values inside square brackets `[]` and separate them with commas.
 
 ```text
-['red', 'green', 'blue']
+list_name = [value1, value2, value3]
 ```
 
-## Example of a List
+- `list_name` is the variable that stores the list.
+- `=` puts the list into the variable.
+- `[]` holds the values.
+- `,` separates one value from the next.
 
-Lists can contain different data types, although lists with related types are often easier to use.
-
-**Python code**
+## How to create a list
 
 ```python
+# Keep three colour names in one variable
+colors = ["red", "green", "blue"]
+# Display the whole list
+print(colors)  # ['red', 'green', 'blue']
+# type() tells us what kind of value this is
+print(type(colors))  # <class 'list'>
+```
+
+A `class` is Python's name for a type of value.
+
+## What are list items and their properties?
+
+Each value inside a list is called an **item**. Each item has a position number called an **index**. Counting starts at `0`.
+
+```python
+# A shopping list
+shopping = ["milk", "bread", "eggs"]
+# Index 0 is the first item
+print(shopping[0])  # milk
+# Index 1 is the second item
+print(shopping[1])  # bread
+```
+
+List items have these **properties** (features):
+
+1. They are **ordered**.
+2. They are **changeable**.
+3. They **allow duplicates**.
+
+## What do ordered, changeable and duplicate mean?
+
+### Ordered
+
+**Ordered** means the items stay in the order you added them. It does not mean sorted.
+
+```python
+# Marks in the order the tests were taken
+marks = [72, 95, 88]
+# The order stays the same
+print(marks)  # [72, 95, 88]
+# == checks whether two values are equal, and order matters
+print([1, 2, 3] == [3, 2, 1])  # False
+```
+
+### Changeable
+
+**Changeable** means you can change, add and remove items. This is also called **mutable**.
+
+```python
+# A list of colours
+colors = ["red", "green", "blue"]
+# Replace the first item
+colors[0] = "yellow"
+# Display the change
+print(colors)  # ['yellow', 'green', 'blue']
+```
+
+### Allows duplicates
+
+A **duplicate** is a value that appears more than once. A list keeps every copy.
+
+```python
+# Two tests have the same mark
+marks = [80, 90, 80]
+# Both copies of 80 are kept
+print(marks)  # [80, 90, 80]
+```
+
+## How to check the list length
+
+The **length** is the number of items. Use `len()` to find it.
+
+```python
+# Fruits to buy
+fruits = ["apple", "banana", "mango", "apple"]
+# len() counts every item, including duplicates
+print(len(fruits))  # 4
+```
+
+## How to create a list with one item
+
+```python
+# One value inside square brackets
+one_fruit = ["apple"]
+# Display it
+print(one_fruit)  # ['apple']
+# No extra comma is needed
+print(type(one_fruit))  # <class 'list'>
+```
+
+## Can we create an empty list?
+
+Yes. An **empty list** has no items. You can add items later.
+
+```python
+# Empty square brackets make an empty list
+first = []
+# list() with nothing inside does the same
+second = list()
+# Display the first one
+print(first)  # []
+# Display the second one
+print(second)  # []
+# It has no items
+print(len(first))  # 0
+```
+
+## What data types can list items be?
+
+A **data type** is the kind of a value. List items can be of any data type.
+
+- `str`: text, such as `"Riya"`
+- `int`: a whole number, such as `85`
+- `float`: a number with a decimal point, such as `92.5`
+- `bool`: `True` or `False`
+
+```python
+# Name, roll number, percentage and pass status
 student = ["Riya", 12, 92.5, True]
-print(student)
+# Display the whole list
+print(student)  # ['Riya', 12, 92.5, True]
 ```
 
-**Output**
+## What is the list constructor?
+
+A **constructor** creates a new value of a certain type. `list()` creates a list from another group of values.
+
+```python
+# The inner round brackets make a tuple
+colors = list(("red", "green"))
+# Display the new list
+print(colors)  # ['red', 'green']
+# Turn text into a list of letters
+letters = list("CAT")
+# Each letter is now one item
+print(letters)  # ['C', 'A', 'T']
+```
+
+## List compared with other collections
+
+| Feature | List | Tuple | Set | Dictionary |
+| --- | --- | --- | --- | --- |
+| Written with | `[]` | `()` | `{}` | `{key: value}` |
+| Ordered | Yes | Yes | No | Yes (Python 3.7 and later) |
+| Can you change it? | Yes | No | Yes, you can add and remove | Yes |
+| Allows duplicates | Yes | Yes | No | No duplicate keys (values can repeat) |
+| How to get a value | By index | By index | No index, check with `in` | By key |
+| Example use | Shopping list | Days of the week | Unique roll numbers | Item prices |
+
+## A common mistake and its fix
+
+**Mistake:** using the length as the last index. This example shows an error on purpose.
+
+```python
+# Three marks, at indexes 0, 1 and 2
+marks = [70, 80, 90]
+# There is no item at index 3
+print(marks[len(marks)])
+# IndexError: list index out of range
+```
+
+**Fix:** use `-1` for the last item.
+
+```python
+# Three marks
+marks = [70, 80, 90]
+# -1 means the last item
+print(marks[-1])  # 90
+```
+
+## Exercise
+
+1. Create a list named `shopping` with `"milk"`, `"bread"` and `"eggs"`.
+2. Print the list, its length and its first item.
+3. Change `"bread"` to `"rice"`, and print the list.
+
+**Hint:** `"bread"` is at index `1`.
 
 ```text
-['Riya', 12, 92.5, True]
+['milk', 'bread', 'eggs']
+3
+milk
+['milk', 'rice', 'eggs']
 ```
 
-## What Are List Items?
+## Summary
 
-Each value in a list is an item. In `["Python", "Math", "Science"]`, `"Python"` is the first item, `"Math"` is the second, and `"Science"` is the third. Items are separated by commas.
+- A list is ordered, changeable and allows duplicates.
+- Create a list with `[]` or `list()`.
+- Use an index to get or change an item.
+- Use `len()` to count the items.
+- Items can be of any data type.
 
-## List Order
+## What's next
 
-Lists are **ordered**. Items keep their position and order unless you change the list.
-
-**Python code**
-
-```python
-days = ["Monday", "Tuesday", "Wednesday"]
-print(days)
-```
-
-**Output**
-
-```text
-['Monday', 'Tuesday', 'Wednesday']
-```
-
-## Lists Are Changeable
-
-Lists are **mutable**, which means you can change, add, or remove items after creating them.
-
-**Python code**
-
-```python
-colors = ["red", "green", "blue"]
-colors[1] = "yellow"
-print(colors)
-```
-
-**Output**
-
-```text
-['red', 'yellow', 'blue']
-```
-
-## Can Lists Contain Duplicates?
-
-Yes. The same value can appear more than once in a list. Each occurrence has its own position.
-
-**Python code**
-
-```python
-scores = [80, 95, 80, 70, 95]
-print(scores)
-```
-
-**Output**
-
-```text
-[80, 95, 80, 70, 95]
-```
-
-## Accessing List Items
-
-Use an index inside square brackets to access an item. Python indexes start at `0`.
-
-**Python code**
-
-```python
-languages = ["Python", "JavaScript", "Java"]
-print(languages[0])
-print(languages[1])
-print(languages[2])
-```
-
-**Output**
-
-```text
-Python
-JavaScript
-Java
-```
-
-An index outside the valid range raises an `IndexError`.
-
-## Negative Indexing
-
-Negative indexes count from the end. `-1` is the last item, `-2` is the second-last, and so on.
-
-**Python code**
-
-```python
-languages = ["Python", "JavaScript", "Java"]
-print(languages[-1])
-print(languages[-2])
-```
-
-**Output**
-
-```text
-Java
-JavaScript
-```
-
-## Range of Indexes
-
-A slice selects a range of items. The start is included; the end is excluded.
-
-```python
-list[start:end]
-```
-
-**Python code**
-
-```python
-fruits = ["apple", "banana", "cherry", "mango", "orange"]
-print(fruits[1:4])
-```
-
-**Output**
-
-```text
-['banana', 'cherry', 'mango']
-```
-
-You can omit the start or end index.
-
-**Python code**
-
-```python
-fruits = ["apple", "banana", "cherry", "mango", "orange"]
-print(fruits[:3])
-print(fruits[2:])
-```
-
-**Output**
-
-```text
-['apple', 'banana', 'cherry']
-['cherry', 'mango', 'orange']
-```
-
-## Changing an Item by Index
-
-Assign a new value to an index to replace that item.
-
-**Python code**
-
-```python
-colors = ["red", "green", "blue"]
-colors[0] = "purple"
-print(colors)
-```
-
-**Output**
-
-```text
-['purple', 'green', 'blue']
-```
-
-## Changing a Range of Items
-
-Assign a list to a slice to replace several items. The replacement list can have a different length.
-
-**Python code**
-
-```python
-numbers = [10, 20, 30, 40, 50]
-numbers[1:4] = [200, 300]
-print(numbers)
-```
-
-**Output**
-
-```text
-[10, 200, 300, 50]
-```
-
-Three items were replaced with two, so the list became shorter.
-
-## Inserting an Item
-
-Use `insert(index, item)` to add an item at a chosen position. Items from that position onward shift right.
-
-**Python code**
-
-```python
-fruits = ["apple", "cherry"]
-fruits.insert(1, "banana")
-print(fruits)
-```
-
-**Output**
-
-```text
-['apple', 'banana', 'cherry']
-```
-
-## Extending a List
-
-Use `extend()` to add items from another iterable to the end of a list.
-
-**Python code**
-
-```python
-first = ["red", "green"]
-second = ["blue", "yellow"]
-first.extend(second)
-print(first)
-```
-
-**Output**
-
-```text
-['red', 'green', 'blue', 'yellow']
-```
-
-## Adding Any Iterable
-
-An iterable is something Python can visit item by item, such as a list, tuple, or string. `extend()` adds each item from it.
-
-**Python code**
-
-```python
-letters = ["A", "B"]
-letters.extend("CD")
-print(letters)
-```
-
-**Output**
-
-```text
-['A', 'B', 'C', 'D']
-```
-
-Remember: `append()` adds one item, while `extend()` adds each item from an iterable.
-
-**Python code**
-
-```python
-items = [1, 2]
-items.append([3, 4])
-print(items)
-```
-
-**Output**
-
-```text
-[1, 2, [3, 4]]
-```
-
-The list `[3, 4]` is one nested item.
-
-## Removing List Items
-
-### Remove a Specific Value
-
-`remove(value)` removes the first item equal to the given value. If the value is not present, Python raises a `ValueError`.
-
-**Python code**
-
-```python
-fruits = ["apple", "banana", "cherry", "banana"]
-fruits.remove("banana")
-print(fruits)
-```
-
-**Output**
-
-```text
-['apple', 'cherry', 'banana']
-```
-
-Only the first matching `"banana"` was removed.
-
-## Remove an Item by Index: pop()
-
-`pop(index)` removes and returns the item at the specified index. Without an index, `pop()` removes and returns the last item.
-
-**Python code**
-
-```python
-fruits = ["apple", "banana", "cherry"]
-removed = fruits.pop(1)
-print(removed)
-print(fruits)
-```
-
-**Output**
-
-```text
-banana
-['apple', 'cherry']
-```
-
-**Python code**
-
-```python
-fruits = ["apple", "banana", "cherry"]
-removed = fruits.pop()
-print(removed)
-print(fruits)
-```
-
-**Output**
-
-```text
-cherry
-['apple', 'banana']
-```
-
-## Delete an Item by Index: del
-
-`del` is a Python statement that removes an item by index. It does not return the removed value.
-
-**Python code**
-
-```python
-numbers = [10, 20, 30, 40]
-del numbers[1]
-print(numbers)
-```
-
-**Output**
-
-```text
-[10, 30, 40]
-```
-
-You can also delete a range using a slice.
-
-**Python code**
-
-```python
-numbers = [10, 20, 30, 40, 50]
-del numbers[1:4]
-print(numbers)
-```
-
-**Output**
-
-```text
-[10, 50]
-```
-
-### pop() vs del
-
-| Feature | `pop()` | `del` |
-| --- | --- | --- |
-| Removes an item | Yes | Yes |
-| Uses an index | Yes | Yes |
-| Returns removed item | Yes | No |
-| Removes a slice | No | Yes |
-
-## Clear the List
-
-`clear()` removes all items but leaves the list variable available as an empty list.
-
-**Python code**
-
-```python
-tasks = ["study", "practice", "review"]
-tasks.clear()
-print(tasks)
-```
-
-**Output**
-
-```text
-[]
-```
-
-## Loop Through a List Using Indexes
-
-Use `range(len(list_name))` to generate indexes for a `for` loop.
-
-**Python code**
-
-```python
-cities = ["Jaipur", "Delhi", "Mumbai"]
-for index in range(len(cities)):
-    print(cities[index])
-```
-
-**Output**
-
-```text
-Jaipur
-Delhi
-Mumbai
-```
-
-If you do not need the index, a direct loop is simpler:
-
-```python
-for city in cities:
-    print(city)
-```
-
-## While Loop on a List
-
-A `while` loop can visit each item by using an index and increasing it after each iteration.
-
-**Python code**
-
-```python
-fruits = ["apple", "banana", "cherry"]
-index = 0
-
-while index < len(fruits):
-    print(fruits[index])
-    index += 1
-```
-
-**Output**
-
-```text
-apple
-banana
-cherry
-```
-
-## List Comprehension
-
-**List comprehension** is a compact way to create a new list from an iterable. It can transform values or select values that match a condition.
-
-### Syntax
-
-```python
-[expression for item in iterable]
-```
-
-- `expression` is the value added to the new list.
-- `item` is each value taken from the iterable.
-- `iterable` is the source, such as a list or `range()`.
-
-**Python code**
-
-```python
-squares = [number * number for number in range(1, 6)]
-print(squares)
-```
-
-**Output**
-
-```text
-[1, 4, 9, 16, 25]
-```
-
-### List Comprehension with a Condition
-
-Add an `if` condition to include only selected items.
-
-**Python code**
-
-```python
-numbers = [1, 2, 3, 4, 5, 6]
-evens = [number for number in numbers if number % 2 == 0]
-print(evens)
-```
-
-**Output**
-
-```text
-[2, 4, 6]
-```
-
-## Sort a List Alphanumerically
-
-Use `sort()` to sort a list in place. Strings are sorted by character values, and numbers are sorted numerically.
-
-**Python code**
-
-```python
-fruits = ["orange", "apple", "banana", "cherry"]
-fruits.sort()
-print(fruits)
-```
-
-**Output**
-
-```text
-['apple', 'banana', 'cherry', 'orange']
-```
-
-To sort strings without considering case, use `key=str.lower`.
-
-**Python code**
-
-```python
-names = ["riya", "Aarav", "mohan", "Zoya"]
-names.sort(key=str.lower)
-print(names)
-```
-
-**Output**
-
-```text
-['Aarav', 'mohan', 'riya', 'Zoya']
-```
-
-## Sort in Descending Order
-
-Pass `reverse=True` to sort from highest to lowest or from Z to A.
-
-**Python code**
-
-```python
-scores = [72, 95, 60, 88]
-scores.sort(reverse=True)
-print(scores)
-```
-
-**Output**
-
-```text
-[95, 88, 72, 60]
-```
-
-## Copy a List
-
-Assigning one list variable to another does not copy the list. Both names refer to the same list.
-
-**Python code**
-
-```python
-first = ["red", "green", "blue"]
-second = first
-second[0] = "purple"
-print(first)
-print(second)
-```
-
-**Output**
-
-```text
-['purple', 'green', 'blue']
-['purple', 'green', 'blue']
-```
-
-Use `copy()` to create a separate shallow copy.
-
-**Python code**
-
-```python
-first = ["red", "green", "blue"]
-second = first.copy()
-second[0] = "purple"
-print(first)
-print(second)
-```
-
-**Output**
-
-```text
-['red', 'green', 'blue']
-['purple', 'green', 'blue']
-```
-
-## Copy a List Using the Slice Operator
-
-The slice `[:]` selects all items. Assigning it to another variable creates a shallow copy.
-
-**Python code**
-
-```python
-original = [10, 20, 30, 40]
-copied = original[:]
-copied[0] = 99
-print(original)
-print(copied)
-```
-
-**Output**
-
-```text
-[10, 20, 30, 40]
-[99, 20, 30, 40]
-```
-
-`copy()`, `list(original)`, and `original[:]` create shallow copies. If a list contains nested lists or other mutable objects, those nested objects are still shared.
-
-## Quick Reference
-
-| Operation | Example |
-| --- | --- |
-| Create list | `items = [1, 2, 3]` |
-| Access item | `items[0]` |
-| Access from end | `items[-1]` |
-| Slice | `items[1:3]` |
-| Change item | `items[0] = 10` |
-| Add one item | `items.append(4)` |
-| Insert item | `items.insert(1, 20)` |
-| Extend list | `items.extend([4, 5])` |
-| Remove value | `items.remove(2)` |
-| Remove and return | `items.pop(0)` |
-| Delete by index | `del items[0]` |
-| Clear list | `items.clear()` |
-| Sort ascending | `items.sort()` |
-| Sort descending | `items.sort(reverse=True)` |
-| Copy list | `items.copy()` |
-| Copy with slicing | `items[:]` |
-
-## Practice Exercises
-
-Try these exercises yourself.
-
-### Exercise 1: Create a List
-
-Create a list named `countries` with four country names and print it.
-
-### Exercise 2: Access List Items
-
-Given this list, print the first and last items.
-
-```python
-animals = ["cat", "dog", "rabbit", "horse"]
-```
-
-### Exercise 3: Change an Item
-
-Change `"HTML"` to `"Python"`.
-
-```python
-subjects = ["Math", "HTML", "Science"]
-```
-
-### Exercise 4: Slice a List
-
-Print the middle three items.
-
-```python
-numbers = [5, 10, 15, 20, 25, 30, 35]
-```
-
-### Exercise 5: Insert an Item
-
-Insert `"mango"` at index `1`.
-
-```python
-fruits = ["apple", "banana", "orange"]
-```
-
-### Exercise 6: Remove an Item
-
-Remove the value `30` using `remove()`.
-
-```python
-values = [10, 20, 30, 40]
-```
-
-### Exercise 7: Use pop()
-
-Remove the last item and print the removed value.
-
-```python
-tasks = ["read", "write", "practice"]
-```
-
-### Exercise 8: List Comprehension
-
-Create a list of cubes of numbers from `1` to `5`.
-
-### Exercise 9: Sort a List
-
-Sort these names alphabetically, ignoring case.
-
-```python
-names = ["zoya", "Aarav", "riya", "Mohan"]
-```
-
-### Exercise 10: Copy a List
-
-Copy the list using `[:]`. Change the first item in the copy and print both lists.
-
-```python
-original = [100, 200, 300]
-```
+Next, read **Python Lists: Operations** to add, remove, sort and loop over items.

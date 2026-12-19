@@ -1,0 +1,206 @@
+export const metadata = {
+  title: "Python Function Scope",
+  description: "Learn local and global variables, the global and nonlocal keywords, and the LEGB rule in Python.",
+  subject: "Python",
+  difficulty: "Beginner",
+  readingTime: "8 min",
+};
+
+
+**Scope** decides where in a program a variable can be seen and used.
+
+## Local Variables
+
+A variable created inside a function is **local**. It exists only while the function runs and cannot be used outside it.
+
+**Python code**
+
+```python
+def show():
+    message = "Hello from inside"
+    print(message)
+
+show()
+
+try:
+    print(message)
+except NameError:
+    print("message is not defined outside the function")
+```
+
+**Output**
+
+```text
+Hello from inside
+message is not defined outside the function
+```
+
+Parameters are local variables too.
+
+## Global Variables
+
+A variable created outside every function is **global**. Functions can read it.
+
+**Python code**
+
+```python
+language = "Python"
+
+def show():
+    print(language)
+
+show()
+print(language)
+```
+
+**Output**
+
+```text
+Python
+Python
+```
+
+### Same Name, Different Variables
+
+Assigning to a name inside a function creates a new local variable. It does not change the global one.
+
+**Python code**
+
+```python
+x = 10
+
+def change():
+    x = 5
+    print("Inside:", x)
+
+change()
+print("Outside:", x)
+```
+
+**Output**
+
+```text
+Inside: 5
+Outside: 10
+```
+
+## The global Keyword
+
+Use `global` to change a global variable from inside a function.
+
+**Python code**
+
+```python
+counter = 0
+
+def increment():
+    global counter
+    counter += 1
+
+increment()
+increment()
+
+print(counter)
+```
+
+**Output**
+
+```text
+2
+```
+
+Without the `global` line, `counter += 1` would raise an `UnboundLocalError`, because Python treats `counter` as local once the function assigns to it.
+
+Use `global` sparingly. Passing values in as arguments and returning results is easier to understand and test.
+
+## The nonlocal Keyword
+
+`nonlocal` is used in a function nested inside another function. It lets the inner function change a variable of the enclosing function.
+
+**Python code**
+
+```python
+def make_counter():
+    count = 0
+
+    def counter():
+        nonlocal count
+        count += 1
+        return count
+
+    return counter
+
+tick = make_counter()
+
+print(tick())
+print(tick())
+print(tick())
+```
+
+**Output**
+
+```text
+1
+2
+3
+```
+
+The inner function remembers `count` even after `make_counter()` has finished. This is called a **closure**.
+
+| Keyword | Refers to |
+| --- | --- |
+| `global` | A variable at the top level of the program |
+| `nonlocal` | A variable in the nearest enclosing function |
+
+## The LEGB Rule
+
+When you use a name, Python searches for it in this order and stops at the first match:
+
+1. **L**ocal: inside the current function.
+2. **E**nclosing: inside any outer functions.
+3. **G**lobal: at the top level of the file.
+4. **B**uilt-in: names Python provides, such as `len` and `print`.
+
+**Python code**
+
+```python
+x = "global"
+
+def outer():
+    x = "enclosing"
+
+    def inner():
+        x = "local"
+        print(x)
+
+    inner()
+    print(x)
+
+outer()
+print(x)
+print(len)
+```
+
+**Output**
+
+```text
+local
+enclosing
+global
+<built-in function len>
+```
+
+If you reuse a built-in name for your own variable, such as `list = [1, 2]`, you hide the built-in and can break later code. Choose different names.
+
+## Practice Exercises
+
+1. Write a function that increases a global variable `score` by 10.
+2. Write `make_adder(n)` that returns a function adding `n` to its input.
+3. Predict the output before running: a global `x = 1` and a function that sets `x = 2` and prints it.
+
+## Key Points
+
+- Variables created in a function are local to it.
+- Functions can read global variables, but assigning creates a local one.
+- Use `global` and `nonlocal` to rebind outer variables.
+- Python looks up names in the order Local, Enclosing, Global, Built-in.

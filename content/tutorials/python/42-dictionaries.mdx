@@ -1,0 +1,250 @@
+export const metadata = {
+  title: "Python Dictionaries: Basics",
+  description: "Learn what dictionaries are, how to create them, their properties, and how they compare with other collections.",
+  subject: "Python",
+  difficulty: "Beginner",
+  readingTime: "9 min",
+};
+
+## What are collections in Python?
+
+A **collection** is a single value that holds many values together.
+
+Python has four built-in collection types that you will use often:
+
+- **List**: an ordered group that you can change.
+- **Tuple**: an ordered group that you cannot change.
+- **Set**: an unordered group with no repeated values.
+- **Dictionary**: a group of pairs, where each key points to a value.
+
+## What is a dictionary in Python?
+
+A **dictionary** stores data in **key-value pairs**. The **key** is a label. The **value** is the data for that label.
+
+Think of a student record. The key `"name"` points to `"Riya"`. The key `"marks"` points to `85`.
+
+## Why do we use dictionaries?
+
+- To find a value by a meaningful label instead of a position number.
+- To keep related details together, such as a student record.
+- To store pairs, such as item names and prices.
+
+## Python 3.6 and 3.7: what changed?
+
+The change is about **order**, meaning the order in which pairs were added.
+
+| Python version | Order of pairs |
+| --- | --- |
+| 3.5 and earlier | Not kept |
+| 3.6 | Kept by the standard Python program (CPython), but not promised |
+| 3.7 and later | Kept, and promised by the language |
+
+So from Python 3.7 you can rely on the order.
+
+## What is the syntax of a dictionary?
+
+You write pairs inside curly brackets `{}`.
+
+```text
+dictionary_name = {key1: value1, key2: value2}
+```
+
+- `dictionary_name` is the variable that stores the dictionary.
+- `{}` holds the pairs.
+- `:` joins a key to its value.
+- `,` separates one pair from the next.
+
+## How to create a dictionary
+
+```python
+# Store one student's details
+student = {"name": "Riya", "marks": 85}
+# Display the dictionary
+print(student)  # {'name': 'Riya', 'marks': 85}
+# type() tells us what kind of value this is
+print(type(student))  # <class 'dict'>
+```
+
+A `class` is Python's name for a type of value. `dict` is short for dictionary.
+
+## What are the properties of a dictionary?
+
+A dictionary has these **properties** (features):
+
+1. It is **ordered***.
+2. It is **changeable**.
+3. It does **not allow duplicate keys**.
+
+The star on "ordered" means this is promised only from Python 3.7.
+
+## What do ordered*, changeable and no duplicates mean?
+
+### Ordered*
+
+**Ordered** means pairs stay in the order you added them. It does not mean sorted.
+
+```python
+# Add the pairs in this order
+prices = {"pen": 10, "book": 50, "bag": 300}
+# The order stays the same
+print(prices)  # {'pen': 10, 'book': 50, 'bag': 300}
+```
+
+You still cannot get a pair by position. You use its key.
+
+### Changeable
+
+**Changeable** means you can change, add and remove pairs after creating the dictionary.
+
+```python
+# A price list with one item
+prices = {"pen": 10}
+# Change the price of the pen
+prices["pen"] = 12
+# Display the new price list
+print(prices)  # {'pen': 12}
+```
+
+### No duplicate keys
+
+Each key can appear only once. If you repeat a key, the last value wins.
+
+```python
+# The key "pen" is written twice
+prices = {"pen": 10, "book": 50, "pen": 15}
+# Only the last value for "pen" is kept
+print(prices)  # {'pen': 15, 'book': 50}
+```
+
+Values can repeat. Two students may both score `85`.
+
+## How to check the length and print a dictionary
+
+`len()` counts the key-value pairs.
+
+```python
+# A record with two pairs
+student = {"name": "Riya", "marks": 85}
+# Display the dictionary
+print(student)  # {'name': 'Riya', 'marks': 85}
+# Count the pairs
+print(len(student))  # 2
+```
+
+## Can we create an empty dictionary?
+
+Yes. You can do it in two ways.
+
+```python
+# Empty curly brackets make an empty dictionary
+first = {}
+# dict() with nothing inside does the same
+second = dict()
+# Display the first one
+print(first)  # {}
+# Display the second one
+print(second)  # {}
+# It has no pairs
+print(len(first))  # 0
+```
+
+## What data types can keys and values be?
+
+A **data type** is the kind of a value, such as text (`str`), a whole number (`int`), a decimal number (`float`), or `True` and `False` (`bool`).
+
+**Values** can be any data type. A list is an ordered group written with `[]`.
+
+```python
+# Values of different types
+student = {"name": "Riya", "age": 15, "height": 5.4, "passed": True, "subjects": ["Maths", "English"]}
+# Display the whole record
+print(student)  # {'name': 'Riya', 'age': 15, 'height': 5.4, 'passed': True, 'subjects': ['Maths', 'English']}
+```
+
+**Keys** must be fixed values, such as text, numbers or a tuple of fixed values. A tuple is a group written with `()` that cannot change.
+
+This example shows an error on purpose.
+
+```python
+# Try to use a list as a key
+data = {[1, 2]: "marks"}
+# TypeError: unhashable type: 'list'
+```
+
+**Unhashable** means Python cannot use it as a key because it can change. Python 3.14 and later words this error as `cannot use 'list' as a dict key (unhashable type: 'list')`.
+
+## What is the dictionary constructor?
+
+A **constructor** creates a new value of a certain type. `dict()` creates a dictionary.
+
+```python
+# Write each key as a name, followed by = and its value
+student = dict(name="Aman", marks=70)
+# Display it
+print(student)  # {'name': 'Aman', 'marks': 70}
+# You can also give a list of (key, value) tuples
+prices = dict([("pen", 10), ("book", 50)])
+# Display it
+print(prices)  # {'pen': 10, 'book': 50}
+```
+
+## Dictionary compared with other collections
+
+| Feature | List | Tuple | Set | Dictionary |
+| --- | --- | --- | --- | --- |
+| Written with | `[]` | `()` | `{}` | `{key: value}` |
+| Ordered | Yes | Yes | No | Yes (Python 3.7 and later) |
+| Can you change it? | Yes | No | Yes, you can add and remove | Yes |
+| Allows duplicates | Yes | Yes | No | No duplicate keys (values can repeat) |
+| How to get a value | By index | By index | No index, check with `in` | By key |
+| Example use | Shopping list | Days of the week | Unique roll numbers | Item prices |
+
+An **index** is a position number.
+
+## A common mistake and its fix
+
+**Mistake:** using the same key for two different things. The first value is lost.
+
+```python
+# Both items use the key "pen"
+prices = {"pen": 10, "pen": 15}
+# The price 10 has been replaced
+print(prices)  # {'pen': 15}
+```
+
+**Fix:** give each item its own key.
+
+```python
+# Each item has a different key
+prices = {"pen": 10, "blue pen": 15}
+# Both prices are kept
+print(prices)  # {'pen': 10, 'blue pen': 15}
+```
+
+## Exercise
+
+1. Create a dictionary with `name` as `"Aman"` and `marks` as `70`.
+2. Print it and its length.
+3. Create an empty dictionary named `basket`, and print it.
+4. Print `{"pen": 10, "pen": 20}`.
+
+**Hint:** use `{}` and `len()`. Think about which value wins for a repeated key.
+
+```text
+{'name': 'Aman', 'marks': 70}
+2
+{}
+{'pen': 20}
+```
+
+## Summary
+
+- A dictionary stores key-value pairs.
+- Keys must be unique and fixed. Values can be anything.
+- Order is promised from Python 3.7.
+- Create one with `{}` or `dict()`.
+- Use `len()` to count the pairs.
+
+## What's next
+
+Next, read **Python Dictionaries: Operations** to get, change, remove, loop over and copy data.

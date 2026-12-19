@@ -1,0 +1,502 @@
+export const metadata = {
+  title: "Python Modules and Import",
+  description: "Learn Python modules and the import statement: standard library modules, import styles, creating your own modules, __name__, packages, and how Python finds modules.",
+  subject: "Python",
+  difficulty: "Beginner",
+  readingTime: "18 min",
+};
+
+
+## What Is a Module?
+
+A **module** is a Python file that contains code you can reuse in other programs: functions, variables, and classes. Instead of keeping everything in one huge file, you split the code into modules and **import** what you need.
+
+Modules give you:
+
+- **Reuse:** write once, use in many programs.
+- **Organization:** related code lives together.
+- **Separate names:** two modules can both have a function called `read()` without clashing.
+
+There are three kinds of modules:
+
+| Kind | Example | Where it comes from |
+| --- | --- | --- |
+| Built-in and standard library | `math`, `random`, `json`, `datetime` | Installed with Python |
+| Third-party | `requests`, `numpy` | Installed with `pip` (see the next lesson) |
+| Your own | `utils.py` | Files you write |
+
+## Importing a Module
+
+Use `import` to load a module, then access its contents with a dot.
+
+**Python code**
+
+```python
+import math
+
+print(math.sqrt(16))
+print(math.pi)
+print(math.ceil(4.2))
+print(math.floor(4.8))
+print(math.factorial(5))
+```
+
+**Output**
+
+```text
+4.0
+3.141592653589793
+5
+4
+120
+```
+
+### Import with an Alias
+
+`as` gives the module a shorter name.
+
+**Python code**
+
+```python
+import statistics as stats
+
+print(stats.mean([80, 90, 100]))
+```
+
+**Output**
+
+```text
+90
+```
+
+### Import Specific Names
+
+`from ... import ...` brings individual names into your program, so you can use them without the module prefix.
+
+**Python code**
+
+```python
+from math import sqrt, pi
+
+print(sqrt(25))
+print(round(pi, 2))
+```
+
+**Output**
+
+```text
+5.0
+3.14
+```
+
+You can also rename an imported name: `from math import sqrt as square_root`.
+
+### Avoid import *
+
+`from module import *` imports every public name. It makes it unclear where a name came from and can silently replace your own names, so avoid it.
+
+| Style | Use when |
+| --- | --- |
+| `import math` | You use many things from the module, and want the origin to be obvious |
+| `import numpy as np` | The module has a well-known short alias |
+| `from math import sqrt` | You need only one or two names |
+
+## Exploring a Module
+
+`dir()` lists the names inside a module, and `__doc__` holds its documentation text.
+
+**Python code**
+
+```python
+import math
+
+print([name for name in dir(math) if name.startswith("sq")])
+print(math.sqrt.__doc__)
+```
+
+**Output**
+
+```text
+['sqrt']
+Return the square root of x.
+```
+
+In the interactive shell, `help(math)` shows full documentation.
+
+## A Tour of Useful Standard Modules
+
+### random
+
+**Python code**
+
+```python
+import random
+
+print(1 <= random.randint(1, 6) <= 6)
+print(random.choice(["red"]))
+
+cards = [1, 2, 3, 4]
+random.shuffle(cards)
+print(sorted(cards))
+```
+
+**Output**
+
+```text
+True
+red
+[1, 2, 3, 4]
+```
+
+The real results change every run. The example prints only values that stay the same: `randint(1, 6)` is always between 1 and 6, and `shuffle()` reorders a list in place.
+
+### datetime
+
+**Python code**
+
+```python
+from datetime import date, timedelta
+
+today = date(2026, 12, 19)
+
+print(today.strftime("%d %B %Y"))
+print(today.strftime("%A"))
+print(today + timedelta(days=30))
+```
+
+**Output**
+
+```text
+19 December 2026
+Saturday
+2027-01-18
+```
+
+`date.today()` gives the current date, and `strftime()` formats it using codes such as `%d` (day), `%B` (month name) and `%Y` (year).
+
+### collections
+
+**Python code**
+
+```python
+from collections import Counter
+
+letters = Counter("banana")
+
+print(letters)
+print(letters.most_common(1))
+```
+
+**Output**
+
+```text
+Counter({'a': 3, 'n': 2, 'b': 1})
+[('a', 3)]
+```
+
+### os and sys
+
+**Python code**
+
+```python
+import os
+import sys
+
+print(os.path.basename("/home/riya/notes.txt"))
+print(sys.version_info >= (3, 8))
+```
+
+**Output**
+
+```text
+notes.txt
+True
+```
+
+`os` talks to the operating system, and `sys` gives information about the Python interpreter.
+
+## Creating Your Own Module
+
+Any `.py` file is a module. Save these two files in the **same folder**.
+
+**File: greetings.py**
+
+```python
+def hello(name):
+    return f"Hello, {name}!"
+
+
+def goodbye(name):
+    return f"Goodbye, {name}!"
+
+
+LANGUAGE = "English"
+```
+
+**File: main.py**
+
+```python
+import greetings
+
+print(greetings.hello("Riya"))
+print(greetings.goodbye("Aarav"))
+print(greetings.LANGUAGE)
+```
+
+**Output of `python main.py`**
+
+```text
+Hello, Riya!
+Goodbye, Aarav!
+English
+```
+
+The module name is the file name without `.py`.
+
+## The `__name__` Variable
+
+When Python runs a file, it sets a special variable `__name__`.
+
+- If the file is **run directly**, `__name__` is `"__main__"`.
+- If the file is **imported**, `__name__` is the module's name.
+
+This lets a file contain test or demo code that runs only when you run the file itself.
+
+**File: calculator.py**
+
+```python
+def add(a, b):
+    return a + b
+
+
+if __name__ == "__main__":
+    print("Running calculator directly")
+    print(add(2, 3))
+```
+
+**Output of `python calculator.py`**
+
+```text
+Running calculator directly
+5
+```
+
+**File: use_calculator.py**
+
+```python
+import calculator
+
+print(calculator.add(10, 20))
+print(calculator.__name__)
+```
+
+**Output of `python use_calculator.py`**
+
+```text
+30
+calculator
+```
+
+The demo code did not run during the import. Use this pattern, called the **main guard**, in any file that is both a module and a script.
+
+## A Module Runs Only Once
+
+The first `import` runs the module's code from top to bottom. Python then stores the module in `sys.modules`, so further imports of it reuse that copy and do not run the code again.
+
+**File: counter_demo.py**
+
+```python
+print("counter_demo is loading")
+
+VALUE = 42
+```
+
+**File: import_twice.py**
+
+```python
+import counter_demo
+import counter_demo
+
+print(counter_demo.VALUE)
+```
+
+**Output of `python import_twice.py`**
+
+```text
+counter_demo is loading
+42
+```
+
+The message appears only once, even though the module was imported twice.
+
+## How Python Finds Modules
+
+When you write `import something`, Python first reuses any module that was already imported, and checks a few modules that are compiled into Python itself. Otherwise it searches these places, in order, and uses the first match:
+
+1. The folder of the script you are running (the current folder).
+2. Folders listed in the `PYTHONPATH` environment variable.
+3. Python's standard library.
+4. The `site-packages` folder, where `pip` installs third-party modules.
+
+The list of folders is available as `sys.path`.
+
+**Python code**
+
+```python
+import sys
+
+print(isinstance(sys.path, list))
+```
+
+**Output**
+
+```text
+True
+```
+
+Because your own folder is searched first, **do not name your file the same as a standard module**. A file called `random.py` or `json.py` would hide the real one and cause confusing errors.
+
+### When the Module Is Missing
+
+**Python code**
+
+```python
+try:
+    import not_a_real_module
+except ModuleNotFoundError as error:
+    print(error)
+```
+
+**Output**
+
+```text
+No module named 'not_a_real_module'
+```
+
+Programs sometimes use a module only if it is installed.
+
+**Python code**
+
+```python
+try:
+    import colorama
+    has_colors = True
+except ImportError:
+    has_colors = False
+
+print(isinstance(has_colors, bool))
+```
+
+**Output**
+
+```text
+True
+```
+
+## Packages
+
+A **package** is a folder of modules. It contains a file named `__init__.py`, which marks the folder as a package. It may be empty, or it may run setup code. Packages let you group related modules.
+
+Since Python 3.3, a folder without `__init__.py` can also be imported (a *namespace package*). As a beginner, include the file anyway, because it makes your intention clear and works with every tool.
+
+```text
+project/
+    main.py
+    shop/
+        __init__.py
+        cart.py
+        prices.py
+```
+
+**File: shop/__init__.py**
+
+```python
+```
+
+**File: shop/prices.py**
+
+```python
+def with_tax(amount, rate=0.18):
+    return round(amount * (1 + rate), 2)
+```
+
+**File: shop/cart.py**
+
+```python
+from shop.prices import with_tax
+
+
+def total(items):
+    return with_tax(sum(items))
+```
+
+**File: shop_main.py**
+
+```python
+from shop import cart
+from shop.prices import with_tax
+
+print(cart.total([100, 200]))
+print(with_tax(50))
+```
+
+**Output of `python shop_main.py`**
+
+```text
+354.0
+59.0
+```
+
+Run the program from the project folder (the one that contains `shop`), so that Python can find the package.
+
+Ways to import from a package:
+
+| Statement | Gives you |
+| --- | --- |
+| `import shop.cart` | Use as `shop.cart.total(...)` |
+| `from shop import cart` | Use as `cart.total(...)` |
+| `from shop.cart import total` | Use as `total(...)` |
+
+## Import Style Guide
+
+Python's style guide (PEP 8) recommends:
+
+- Put all imports at the **top** of the file.
+- Use one import per line for plain `import` statements.
+- Group imports with a blank line between groups: standard library first, then third-party, then your own modules.
+
+```python
+import json
+import os
+
+import requests
+
+from shop.cart import total
+```
+
+## Common Problems
+
+| Problem | Likely cause and fix |
+| --- | --- |
+| `ModuleNotFoundError` for your own file | Run the program from the folder containing it, or check the file name |
+| `ModuleNotFoundError` for a third-party module | Install it with `pip`, in the same Python you are running |
+| Strange errors after importing a standard module | Your own file has the same name as it, such as `random.py` |
+| `ImportError: cannot import name` | The name does not exist in that module, or two modules import each other |
+| Module changes are not picked up | Modules load once. Restart the program (or use `importlib.reload()` while experimenting) |
+
+## Practice Exercises
+
+1. Use `math` to find the area of a circle of radius 5.
+2. Create `converter.py` with functions `km_to_miles()` and `miles_to_km()`, and import it from another file.
+3. Add a main guard to `converter.py` that prints a few test conversions.
+4. Use `datetime` to print how many days are left until the end of this year.
+5. Create a package with two modules and import a function from each.
+
+## Key Points
+
+- A module is a Python file, and a package is a folder of modules with `__init__.py`.
+- `import module`, `import module as alias`, and `from module import name` are the common forms.
+- Avoid `from module import *`.
+- `if __name__ == "__main__":` runs code only when the file is run directly.
+- A module's code runs once, at its first import.
+- Python searches the current folder first, so never name your file like a standard module.

@@ -1,0 +1,421 @@
+export const metadata = {
+  title: "Python Tuples: Operations",
+  description: "Learn to access, slice, update, unpack, loop over and join Python tuples, and use tuple methods.",
+  subject: "Python",
+  difficulty: "Beginner",
+  readingTime: "12 min",
+};
+
+## What are tuple operations?
+
+**Tuple operations** are the things you can do with a tuple, such as reading, joining and looping. A **tuple** is an ordered collection that cannot be changed.
+
+## Why do we use them?
+
+- To read one detail from a student record.
+- To take a few items from a longer list of values.
+- To build a new tuple from old ones.
+
+## The syntax of tuple operations
+
+```text
+tuple_name[index]
+tuple_name[start:end]
+tuple_name.method_name(value)
+```
+
+- `[index]` gets one item. An **index** is a position number that starts at `0`.
+- `[start:end]` gets a part of the tuple.
+- `.method_name(value)` runs a **method**, which is a command that belongs to a value.
+
+## How to access tuple items
+
+```python
+# Five fruits
+fruits = ("apple", "banana", "mango", "kiwi", "orange")
+# The first item
+print(fruits[0])  # apple
+# The third item
+print(fruits[2])  # mango
+# -1 is the last item
+print(fruits[-1])  # orange
+# -2 is the second item from the end
+print(fruits[-2])  # kiwi
+```
+
+This example shows an error on purpose.
+
+```python
+# A tuple with two items
+numbers = (1, 2)
+# There is no item at index 5
+print(numbers[5])
+# IndexError: tuple index out of range
+```
+
+## How to get a range of items
+
+Taking a part of a tuple is called **slicing**. The item at `start` is included. The item at `end` is not.
+
+```python
+# Five fruits
+fruits = ("apple", "banana", "mango", "kiwi", "orange")
+# Index 1 up to, but not including, index 4
+print(fruits[1:4])  # ('banana', 'mango', 'kiwi')
+# From the beginning up to index 2
+print(fruits[:2])  # ('apple', 'banana')
+# From index 3 to the end
+print(fruits[3:])  # ('kiwi', 'orange')
+# Negative positions count from the end
+print(fruits[-3:-1])  # ('mango', 'kiwi')
+# A third number is the step: take every second item
+print(fruits[::2])  # ('apple', 'mango', 'orange')
+# A step of -1 reverses the order
+print(fruits[::-1])  # ('orange', 'kiwi', 'mango', 'banana', 'apple')
+```
+
+## How to check if an item exists
+
+```python
+# Three fruits
+fruits = ("apple", "banana", "mango")
+# in checks whether a value is present
+print("mango" in fruits)  # True
+# not in checks whether it is missing
+print("grape" not in fruits)  # True
+```
+
+## How to update a tuple
+
+You cannot change a tuple. But you can follow three steps: turn it into a list, change the list, and turn it back.
+
+```python
+# The original tuple
+colors = ("red", "green")
+# list() makes a list copy that can be changed
+temp = list(colors)
+# Replace the first value
+temp[0] = "yellow"
+# Make a new tuple and reuse the old name
+colors = tuple(temp)
+# Display the new tuple
+print(colors)  # ('yellow', 'green')
+```
+
+## How to add items
+
+You can use a list with `append()`, or join another tuple.
+
+```python
+# The original tuple
+colors = ("red", "green")
+# Turn it into a list
+temp = list(colors)
+# Add a value at the end
+temp.append("blue")
+# Turn it back into a tuple
+colors = tuple(temp)
+# Display it
+print(colors)  # ('red', 'green', 'blue')
+# += joins another tuple and saves a new tuple
+colors += ("pink",)
+# Display it
+print(colors)  # ('red', 'green', 'blue', 'pink')
+```
+
+## How to remove items
+
+A tuple has no `remove()` method. Use a list again.
+
+```python
+# Three colours
+colors = ("red", "green", "blue")
+# Turn it into a list
+temp = list(colors)
+# Remove one value
+temp.remove("green")
+# Turn it back into a tuple
+colors = tuple(temp)
+# Display it
+print(colors)  # ('red', 'blue')
+```
+
+`del` is a reserved word that deletes things. It can delete the whole tuple, but not one item. This example shows an error on purpose.
+
+```python
+# Three colours
+colors = ("red", "green", "blue")
+# Delete the variable completely
+del colors
+# The name no longer exists
+print(colors)
+# NameError: name 'colors' is not defined
+```
+
+## How to unpack a tuple
+
+**Unpacking** puts each item into its own variable.
+
+```python
+# A student record
+student = ("Riya", 85, "Pune")
+# One variable for each item, in order
+name, marks, city = student
+# Show the name
+print(name)  # Riya
+# Show the marks
+print(marks)  # 85
+# Show the city
+print(city)  # Pune
+```
+
+The number of variables must match the number of items. This example shows an error on purpose.
+
+```python
+# Three items but only two variables
+first, second = (1, 2, 3)
+# ValueError: too many values to unpack (expected 2)
+```
+
+Python 3.14 and later adds the item count: `(expected 2, got 3)`.
+
+A star `*` collects the extra items into a list.
+
+```python
+# The first value goes to top, the rest go to others
+top, *others = (95, 80, 70, 60)
+# Show the first value
+print(top)  # 95
+# Show the rest
+print(others)  # [80, 70, 60]
+# The star can also be in the middle
+first, *middle, last = (1, 2, 3, 4, 5)
+# Show the three results
+print(first, middle, last)  # 1 [2, 3, 4] 5
+```
+
+## How to loop through a tuple
+
+A **loop** repeats code. The spaces at the start of a line, called **indentation**, show which code is inside the loop.
+
+### for loop
+
+```python
+# Three prices
+prices = (10, 20, 30)
+# Take one price at a time
+for price in prices:
+    # Show it
+    print(price)
+    # 10
+    # 20
+    # 30
+```
+
+### Loop using index numbers
+
+`range()` gives a series of numbers. Here it gives `0`, `1` and `2`.
+
+```python
+# Three prices
+prices = (10, 20, 30)
+# Visit each index
+for i in range(len(prices)):
+    # Show the index and its item
+    print(i, prices[i])
+    # 0 10
+    # 1 20
+    # 2 30
+```
+
+### while loop
+
+A `while` loop repeats as long as a condition is true.
+
+```python
+# Three prices
+prices = (10, 20, 30)
+# Start at the first index
+i = 0
+# Continue while the index is inside the tuple
+while i < len(prices):
+    # Show the current item
+    print(prices[i])
+    # 10
+    # 20
+    # 30
+    # Move to the next index
+    i += 1
+```
+
+## How to join and repeat tuples
+
+`+` joins tuples. `*` repeats a tuple.
+
+```python
+# First tuple
+first = (1, 2)
+# Second tuple
+second = (3, 4)
+# Join them into a new tuple
+print(first + second)  # (1, 2, 3, 4)
+# Repeat the first tuple twice
+print(first * 2)  # (1, 2, 1, 2)
+```
+
+## Tuple methods
+
+A tuple has two methods: `count()` and `index()`.
+
+```python
+# Four test marks
+marks = (80, 90, 80, 70)
+# count() tells how many times a value appears
+print(marks.count(80))  # 2
+# index() gives the position of the first match
+print(marks.index(80))  # 0
+# Find the position of 70
+print(marks.index(70))  # 3
+```
+
+`index()` gives `ValueError: tuple.index(x): x not in tuple` if the value is missing.
+
+These built-in **functions** (ready-made commands) also help.
+
+```python
+# Four test marks
+marks = (80, 90, 80, 70)
+# Smallest value
+print(min(marks))  # 70
+# Largest value
+print(max(marks))  # 90
+# Total of all values
+print(sum(marks))  # 320
+# sorted() gives a new sorted list
+print(sorted(marks))  # [70, 80, 80, 90]
+```
+
+## What are nested tuples?
+
+A **nested tuple** is a tuple inside another tuple.
+
+```python
+# Each inner tuple holds a name and a mark
+students = (("Riya", 85), ("Aman", 70))
+# Get the first record
+print(students[0])  # ('Riya', 85)
+# Get the name from the second record
+print(students[1][0])  # Aman
+# Unpack each record inside a loop
+for name, mark in students:
+    # Show the name and mark
+    print(name, mark)
+    # Riya 85
+    # Aman 70
+```
+
+## A common mistake and its fix
+
+**Mistake:** joining a tuple with a single value. This example shows an error on purpose.
+
+```python
+# A tuple of numbers
+numbers = (1, 2)
+# (3) is a number, not a tuple
+numbers = numbers + (3)
+# TypeError: can only concatenate tuple (not "int") to tuple
+```
+
+**Concatenate** means join.
+
+**Fix:** add a comma.
+
+```python
+# A tuple of numbers
+numbers = (1, 2)
+# (3,) is a one-item tuple
+numbers = numbers + (3,)
+# Display it
+print(numbers)  # (1, 2, 3)
+```
+
+## Code challenges
+
+### Challenge 1: Slicing
+
+From `(50, 60, 70, 80, 90)`, print the first item, the last item and the middle three.
+
+**Hint:** use `[0]`, `[-1]` and a slice.
+
+```text
+50
+90
+(60, 70, 80)
+```
+
+### Challenge 2: Update
+
+Start with `("red", "green")`. Change `red` to `yellow`, add `blue`, and print the tuple.
+
+**Hint:** use a list in between.
+
+```text
+('yellow', 'green', 'blue')
+```
+
+### Challenge 3: Unpack
+
+Unpack `("Riya", 85, "Pune")` into three variables and print each one.
+
+**Hint:** write three names before `=`.
+
+```text
+Riya
+85
+Pune
+```
+
+### Challenge 4: Total bill
+
+Loop through `(10, 20, 30)` and print the total.
+
+**Hint:** start with `total = 0`.
+
+```text
+60
+```
+
+### Challenge 5: Count and find
+
+In `(80, 90, 80, 70)`, print how many times `80` appears and where `70` is.
+
+**Hint:** use `count()` and `index()`.
+
+```text
+2
+3
+```
+
+### Challenge 6: Student list
+
+From `(("Riya", 85), ("Aman", 70))`, print each name and mark using a loop.
+
+**Hint:** unpack two variables in the `for` line.
+
+```text
+Riya 85
+Aman 70
+```
+
+## Summary
+
+- Read items with an index or a slice.
+- To change a tuple, convert it to a list and back.
+- Unpack items into separate variables.
+- Loop with `for` or `while`.
+- Join with `+` and repeat with `*`.
+- A tuple has two methods: `count()` and `index()`.
+
+## What's next
+
+Next, read **Python Sets: Basics**.

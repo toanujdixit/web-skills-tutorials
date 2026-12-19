@@ -1,0 +1,251 @@
+export const metadata = {
+  title: "Python Functions Code Challenges",
+  description: "Practice challenges on functions, *args and **kwargs, scope, decorators, lambda, recursion, and generators, with solutions.",
+  subject: "Python",
+  difficulty: "Intermediate",
+  readingTime: "20 min",
+};
+
+
+Try each challenge yourself first. Then compare your answer with the solution.
+
+## Challenge 1: Even or Odd
+
+Write a function `is_even(number)` that returns `True` if the number is even and `False` otherwise.
+
+**Solution**
+
+**Python code**
+
+```python
+def is_even(number):
+    return number % 2 == 0
+
+print(is_even(4))
+print(is_even(7))
+```
+
+**Output**
+
+```text
+True
+False
+```
+
+## Challenge 2: Average of Any Numbers
+
+Write `average(*numbers)` that returns the average of the numbers it receives, or `0` if none are given.
+
+**Solution**
+
+**Python code**
+
+```python
+def average(*numbers):
+    if not numbers:
+        return 0
+    return sum(numbers) / len(numbers)
+
+print(average(80, 90, 100))
+print(average())
+```
+
+**Output**
+
+```text
+90.0
+0
+```
+
+## Challenge 3: Unpack Two Dictionaries
+
+Call `introduce(name, city, age)` using two dictionaries, one holding `name` and `city`, the other holding `age`.
+
+**Solution**
+
+**Python code**
+
+```python
+def introduce(name, city, age):
+    print(f"{name} ({age}) lives in {city}.")
+
+base = {"name": "Riya", "city": "Jaipur"}
+extra = {"age": 18}
+
+introduce(**base, **extra)
+```
+
+**Output**
+
+```text
+Riya (18) lives in Jaipur.
+```
+
+## Challenge 4: Independent Counters
+
+Write `make_counter(start=0)` that returns a function. Each call to that function should add 1 to its own count and return it. Two counters must not affect each other.
+
+**Solution**
+
+**Python code**
+
+```python
+def make_counter(start=0):
+    count = start
+
+    def counter():
+        nonlocal count
+        count += 1
+        return count
+
+    return counter
+
+first = make_counter()
+second = make_counter(10)
+
+print(first(), first(), second())
+```
+
+**Output**
+
+```text
+1 2 11
+```
+
+## Challenge 5: Count Function Calls
+
+Write a decorator `count_calls` that records how many times a function was called in an attribute named `calls`.
+
+**Solution**
+
+**Python code**
+
+```python
+from functools import wraps
+
+def count_calls(func):
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        wrapper.calls += 1
+        return func(*args, **kwargs)
+    wrapper.calls = 0
+    return wrapper
+
+@count_calls
+def hello():
+    print("Hello")
+
+hello()
+hello()
+
+print(hello.calls)
+```
+
+**Output**
+
+```text
+Hello
+Hello
+2
+```
+
+## Challenge 6: Sort by Last Letter
+
+Sort `["banana", "kiwi", "apple", "fig"]` by the last letter of each word using a lambda.
+
+**Solution**
+
+**Python code**
+
+```python
+words = ["banana", "kiwi", "apple", "fig"]
+
+print(sorted(words, key=lambda word: word[-1]))
+```
+
+**Output**
+
+```text
+['banana', 'apple', 'fig', 'kiwi']
+```
+
+## Challenge 7: Reverse a String Recursively
+
+Write a recursive function `reverse(text)` that returns the reversed string, without using slicing with a step.
+
+**Solution**
+
+**Python code**
+
+```python
+def reverse(text):
+    if len(text) <= 1:
+        return text
+    return reverse(text[1:]) + text[0]
+
+print(reverse("python"))
+```
+
+**Output**
+
+```text
+nohtyp
+```
+
+## Challenge 8: Flatten a Nested List
+
+Write a recursive function `flatten(items)` that turns a list containing nested lists into a single flat list.
+
+**Solution**
+
+**Python code**
+
+```python
+def flatten(items):
+    result = []
+    for item in items:
+        if isinstance(item, list):
+            result.extend(flatten(item))
+        else:
+            result.append(item)
+    return result
+
+print(flatten([1, [2, [3, 4]], 5]))
+```
+
+**Output**
+
+```text
+[1, 2, 3, 4, 5]
+```
+
+## Challenge 9: Fibonacci Below a Limit
+
+Write a generator `fibonacci_below(limit)` that yields Fibonacci numbers smaller than `limit`.
+
+**Solution**
+
+**Python code**
+
+```python
+def fibonacci_below(limit):
+    a, b = 0, 1
+    while a < limit:
+        yield a
+        a, b = b, a + b
+
+print(list(fibonacci_below(50)))
+```
+
+**Output**
+
+```text
+[0, 1, 1, 2, 3, 5, 8, 13, 21, 34]
+```
+
+## Bonus Challenges
+
+1. Write a decorator `@timer` that prints how long a function took, using `time.perf_counter()`.
+2. Write a recursive function that returns the n-th Fibonacci number, then speed it up with `@cache`.
+3. Write a generator that reads a list of words and yields only those longer than five letters.
+4. Write `compose(f, g)` that returns a function computing `f(g(x))`.

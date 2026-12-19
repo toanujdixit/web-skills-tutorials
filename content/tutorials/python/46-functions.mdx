@@ -1,0 +1,448 @@
+export const metadata = {
+  title: "Python Functions",
+  description: "Learn how to define and call Python functions, naming rules, parameters and arguments, *args, **kwargs, and argument unpacking.",
+  subject: "Python",
+  difficulty: "Beginner",
+  readingTime: "17 min",
+};
+
+
+## What Is a Function?
+
+A **function** is a named block of code that performs one task. You write it once and can run it as many times as you like.
+
+You define a function with the `def` keyword and run it by **calling** it with parentheses.
+
+```python
+def function_name(parameters):
+    # code to run
+    return value
+```
+
+**Python code**
+
+```python
+def greet():
+    print("Hello, welcome to Python!")
+
+greet()
+greet()
+```
+
+**Output**
+
+```text
+Hello, welcome to Python!
+Hello, welcome to Python!
+```
+
+Defining a function does not run it. The code inside runs only when the function is called.
+
+## Function Name Rules
+
+A function name follows the same rules as a variable name.
+
+| Rule | Valid | Invalid |
+| --- | --- | --- |
+| Use letters, digits, and underscores only | `total_price` | `total-price`, `total price` |
+| Do not start with a digit | `task1` | `1task` |
+| Do not use a Python keyword | `calculate` | `class`, `for`, `return` |
+| Names are case-sensitive | `Total` and `total` are different | |
+
+By convention, use lowercase words joined by underscores (`snake_case`), and choose a name that describes the action, such as `calculate_total`.
+
+## Why Do We Need Functions?
+
+- **Reuse:** write the logic once and call it anywhere.
+- **Organization:** break a large program into small, understandable pieces.
+- **Readability:** a name like `send_email()` explains the purpose of the code.
+- **Easier fixes:** if the logic has a bug, you fix it in one place.
+- **Easier testing:** each small function can be tested on its own.
+
+## Parameters and Arguments
+
+A **parameter** is a variable in the function definition. An **argument** is the actual value you pass when calling the function.
+
+**Python code**
+
+```python
+def greet(name):          # name is a parameter
+    print(f"Hello, {name}!")
+
+greet("Riya")             # "Riya" is an argument
+```
+
+**Output**
+
+```text
+Hello, Riya!
+```
+
+### Returning a Value
+
+`return` sends a result back to the caller and ends the function.
+
+**Python code**
+
+```python
+def add(a, b):
+    return a + b
+
+result = add(3, 4)
+
+print(result)
+```
+
+**Output**
+
+```text
+7
+```
+
+A function without a `return` statement returns `None`.
+
+**Python code**
+
+```python
+def say_hi():
+    print("Hi")
+
+value = say_hi()
+
+print(value)
+```
+
+**Output**
+
+```text
+Hi
+None
+```
+
+### Positional and Keyword Arguments
+
+Positional arguments are matched by position. Keyword arguments are matched by name, so their order does not matter.
+
+**Python code**
+
+```python
+def describe(name, age):
+    print(f"{name} is {age} years old.")
+
+describe("Riya", 18)
+describe(age=18, name="Riya")
+```
+
+**Output**
+
+```text
+Riya is 18 years old.
+Riya is 18 years old.
+```
+
+### Default Values
+
+A parameter can have a default value that is used when no argument is passed. Parameters with defaults must come after those without.
+
+**Python code**
+
+```python
+def power(base, exponent=2):
+    return base ** exponent
+
+print(power(5))
+print(power(2, 3))
+```
+
+**Output**
+
+```text
+25
+8
+```
+
+### Mutable Default Arguments
+
+A default value is created **once**, when the `def` statement runs. It is not created again each time the function is called. Python keeps that one default object on the function.
+
+For numbers, strings, and tuples this causes no trouble, because they cannot be changed. But a **mutable** default, such as a list, dictionary, or set, is shared by every call that uses the default.
+
+**Python code**
+
+```python
+def add_item(item, items=[]):
+    items.append(item)
+    return items
+
+print(add_item("a"))
+print(add_item("b"))
+print(add_item("c"))
+```
+
+**Output**
+
+```text
+['a']
+['a', 'b']
+['a', 'b', 'c']
+```
+
+Each call used the default, so you might expect `['b']` and `['c']` for the second and third calls. Instead, the same list was reused and kept growing.
+
+You can see the stored default in the function's `__defaults__` attribute.
+
+**Python code**
+
+```python
+def add_item(item, items=[]):
+    items.append(item)
+    return items
+
+add_item("a")
+add_item("b")
+
+print(add_item.__defaults__)
+```
+
+**Output**
+
+```text
+(['a', 'b'],)
+```
+
+The list inside `__defaults__` is the one that every call keeps changing.
+
+### The Fix: Use None
+
+Use `None` as the default value, and create a new list inside the function when no list was given.
+
+**Python code**
+
+```python
+def add_item(item, items=None):
+    if items is None:
+        items = []
+    items.append(item)
+    return items
+
+print(add_item("a"))
+print(add_item("b"))
+```
+
+**Output**
+
+```text
+['a']
+['b']
+```
+
+A new list is created on every call that does not pass one in, so calls no longer affect each other.
+
+### Test with `is None`
+
+Write `if items is None`, not `if not items`. An empty list is also falsy, so `not items` would replace a list that the caller passed in on purpose.
+
+**Python code**
+
+```python
+def add_wrong(item, items=None):
+    if not items:
+        items = []
+    items.append(item)
+    return items
+
+def add_right(item, items=None):
+    if items is None:
+        items = []
+    items.append(item)
+    return items
+
+mine = []
+add_wrong("x", mine)
+print(mine)
+
+yours = []
+add_right("x", yours)
+print(yours)
+```
+
+**Output**
+
+```text
+[]
+['x']
+```
+
+`add_wrong` filled a different list, so the caller's empty list stayed empty.
+
+### Which Defaults Are Safe?
+
+| Safe (immutable) | Unsafe (mutable) |
+| --- | --- |
+| `None`, numbers, `True` and `False` | `[]` (list) |
+| Strings | `{}` (dictionary) |
+| Tuples | `set()` |
+
+The same "created once" rule applies to any expression used as a default. For example, `def log(time=datetime.now())` would use the moment the function was defined, not the moment it was called. Use `None` and compute the value inside the function.
+
+## Arbitrary Arguments with *args
+
+Put `*` before a parameter name to accept any number of positional arguments. They arrive as a **tuple**. By convention the name is `args`.
+
+**Python code**
+
+```python
+def total(*numbers):
+    print(numbers)
+    return sum(numbers)
+
+print(total(1, 2, 3))
+print(total())
+```
+
+**Output**
+
+```text
+(1, 2, 3)
+6
+()
+0
+```
+
+## Arbitrary Keyword Arguments with **kwargs
+
+Put `**` before a parameter name to accept any number of keyword arguments. They arrive as a **dictionary**. By convention the name is `kwargs`.
+
+**Python code**
+
+```python
+def show_profile(**details):
+    print(details)
+    for key, value in details.items():
+        print(f"{key}: {value}")
+
+show_profile(name="Riya", city="Jaipur")
+```
+
+**Output**
+
+```text
+{'name': 'Riya', 'city': 'Jaipur'}
+name: Riya
+city: Jaipur
+```
+
+### Using Them Together
+
+The parameter order is: normal parameters, defaults, `*args`, then `**kwargs`.
+
+**Python code**
+
+```python
+def report(title, *scores, **options):
+    print(title, scores, options)
+
+report("Exam", 90, 85, curved=True)
+```
+
+**Output**
+
+```text
+Exam (90, 85) {'curved': True}
+```
+
+The names `args` and `kwargs` are only conventions. The `*` and `**` are what matter.
+
+## Unpacking Arguments with *
+
+When you call a function, `*` before a list, tuple, or range spreads its items out as separate arguments.
+
+**Python code**
+
+```python
+def add_three(a, b, c):
+    return a + b + c
+
+numbers = [1, 2, 3]
+
+print(add_three(*numbers))
+print(add_three(*range(4, 7)))
+```
+
+**Output**
+
+```text
+6
+15
+```
+
+`*` also combines sequences into a new list.
+
+**Python code**
+
+```python
+first = [1, 2]
+second = [3, 4]
+
+print([*first, *second])
+```
+
+**Output**
+
+```text
+[1, 2, 3, 4]
+```
+
+## Unpacking Dictionaries with **
+
+`**` before a dictionary passes each key-value pair as a keyword argument. The keys must match the parameter names.
+
+**Python code**
+
+```python
+def describe(name, age):
+    print(f"{name} is {age} years old.")
+
+person = {"name": "Riya", "age": 18}
+
+describe(**person)
+```
+
+**Output**
+
+```text
+Riya is 18 years old.
+```
+
+`**` also merges dictionaries. When keys repeat, the later value wins.
+
+**Python code**
+
+```python
+defaults = {"color": "blue", "size": "M"}
+custom = {"size": "L"}
+
+print({**defaults, **custom})
+```
+
+**Output**
+
+```text
+{'color': 'blue', 'size': 'L'}
+```
+
+## Practice Exercises
+
+1. Write a function `square(n)` that returns `n * n`.
+2. Write a function that accepts any number of scores and returns the highest.
+3. Call a function with a dictionary using `**`.
+4. Fix `def add_tag(tag, tags=[])` so that each call without a list starts with an empty list.
+
+## Key Points
+
+- Define a function with `def` and run it by calling it.
+- A function without `return` gives back `None`.
+- Default values are created once, so never use a mutable one such as `[]`. Use `None` and test with `is None`.
+- `*args` collects extra positional arguments into a tuple.
+- `**kwargs` collects extra keyword arguments into a dictionary.
+- In a call, `*` and `**` unpack sequences and dictionaries.
