@@ -1,0 +1,693 @@
+export const metadata = {
+  title: "Python Project: To-Do List",
+  description: "Build a command-line to-do list in Python that adds, completes and removes tasks and saves them to a JSON file, using lists, dictionaries, functions, files, and error handling.",
+  subject: "Python",
+  difficulty: "Beginner",
+  readingTime: "30 min",
+};
+
+
+In this project you will build a to-do list for the terminal. You can add tasks, mark them as done, remove them, and clear the finished ones. The list is **saved to a file**, so your tasks are still there the next time you run the program.
+
+This project brings together lists, dictionaries, functions, loops, file handling, JSON, and error handling.
+
+## What You Will Build
+
+- A menu with six options: add, view, mark done, remove, clear completed, and quit.
+- Tasks stored as small dictionaries, such as a title and a done flag.
+- Automatic saving to `tasks.json` after every change.
+- Safe handling of empty tasks, invalid task numbers, and a damaged data file.
+
+## Skills You Will Use
+
+| Skill | Where it appears in the project |
+| --- | --- |
+| Lists and dictionaries | Each task is a dictionary, and the tasks are kept in a list |
+| Functions | One small function for each job |
+| Loops and `enumerate()` | The menu loop, and numbering the tasks |
+| Files and `pathlib` | Reading, writing, and renaming the data file |
+| JSON | Saving the list in a readable text format |
+| `try` and `except` | Missing files, damaged files, and bad input |
+| Modules | `json`, `pathlib`, and the `__name__` guard |
+
+## Plan
+
+1. Decide how a task is stored.
+2. Write the functions that load and save the tasks.
+3. Write the functions that add and show tasks.
+4. Write a safe way to ask the user for a task number.
+5. Write the functions that complete, remove, and clear tasks.
+6. Write the small functions that connect the menu to those operations.
+7. Tie everything together in `main()`.
+
+## Step 1: Decide How Tasks Are Stored
+
+Each task is a **dictionary** with a title and a done flag. All the tasks live in a **list**.
+
+**Python code**
+
+```python
+tasks = [
+    {"title": "Buy milk", "done": False},
+    {"title": "Study Python", "done": True},
+]
+
+print(tasks[1]["title"])
+print(tasks[0]["done"])
+```
+
+**Output**
+
+```text
+Study Python
+False
+```
+
+This structure maps directly onto JSON, so saving and loading are easy. Create `todo.py` and begin with the imports, the file name, and the menu text.
+
+```python
+import json
+from pathlib import Path
+
+TASKS_FILE = Path("tasks.json")
+
+MENU = """1. Add a task
+2. View tasks
+3. Mark a task as done
+4. Remove a task
+5. Clear completed tasks
+6. Quit"""
+```
+
+## Step 2: Load and Save the Tasks
+
+```python
+def load_tasks(path=TASKS_FILE):
+    """Read the tasks from a JSON file. Return an empty list if there are none."""
+    path = Path(path)
+    if not path.exists():
+        return []
+
+    try:
+        with open(path, encoding="utf-8") as file:
+            tasks = json.load(file)
+        if not isinstance(tasks, list):
+            raise ValueError("the file does not contain a list")
+    except ValueError:
+        backup = path.with_suffix(".bak")
+        path.replace(backup)
+        print(f"{path} could not be read, so it was saved as {backup}.")
+        return []
+    return tasks
+
+
+def save_tasks(tasks, path=TASKS_FILE):
+    try:
+        with open(path, "w", encoding="utf-8") as file:
+            json.dump(tasks, file, indent=2, ensure_ascii=False)
+    except OSError as error:
+        print(f"Warning: could not save your tasks ({error}).")
+```
+
+Things to notice in `load_tasks()`:
+
+- A missing file is normal on the first run, so we simply return an empty list.
+- A damaged file raises `json.JSONDecodeError`, which is a kind of `ValueError`, so one `except ValueError` block catches it. We raise `ValueError` ourselves when the file is valid JSON but is not a list.
+- Instead of discarding a damaged file, we rename it to `tasks.bak`. If we simply started with an empty list, the next save would overwrite the user's data forever.
+- `path=TASKS_FILE` is a safe default because a `Path` object cannot be changed.
+
+In `save_tasks()`, `indent=2` makes the file readable, and `ensure_ascii=False` keeps non-English text readable. `OSError` covers problems such as a read-only folder or a full disk.
+
+**Python code**
+
+```python
+import json
+from pathlib import Path
+
+from todo import load_tasks, save_tasks
+
+print(issubclass(json.JSONDecodeError, ValueError))
+
+tasks = [{"title": "Buy milk", "done": False}]
+save_tasks(tasks, "demo.json")
+
+print(load_tasks("demo.json") == tasks)
+print(load_tasks("missing.json"))
+
+Path("bad.json").write_text("{not valid json", encoding="utf-8")
+print(load_tasks("bad.json"))
+print(Path("bad.bak").exists())
+```
+
+**Output**
+
+```text
+True
+True
+[]
+bad.json could not be read, so it was saved as bad.bak.
+[]
+True
+```
+
+## Step 3: Add and Show Tasks
+
+```python
+def add_task(tasks, title):
+    title = title.strip()
+    if not title:
+        raise ValueError("a task cannot be empty")
+    task = {"title": title, "done": False}
+    tasks.append(task)
+    return task
+
+
+def show_tasks(tasks):
+    if not tasks:
+        print("Your to-do list is empty.")
+        return
+    for number, task in enumerate(tasks, start=1):
+        mark = "x" if task["done"] else " "
+        print(f"{number}. [{mark}] {task['title']}")
+```
+
+- `add_task()` removes extra spaces and refuses an empty title by raising `ValueError`, so the calling code decides how to tell the user.
+- `show_tasks()` numbers the tasks from 1, because people do not count from 0. `[x]` marks a finished task.
+
+**Python code**
+
+```python
+from todo import add_task, show_tasks
+
+tasks = []
+add_task(tasks, "  Buy milk  ")
+add_task(tasks, "Study Python")
+show_tasks(tasks)
+
+try:
+    add_task(tasks, "   ")
+except ValueError as error:
+    print("Error:", error)
+```
+
+**Output**
+
+```text
+1. [ ] Buy milk
+2. [ ] Study Python
+Error: a task cannot be empty
+```
+
+## Step 4: Ask for a Task Number
+
+Several menu options need the user to pick a task. We write this once.
+
+```python
+def get_task_index(tasks, prompt):
+    """Ask for a task number. Return its list index, or None if it is invalid."""
+    if not tasks:
+        print("There are no tasks yet.")
+        return None
+
+    text = input(prompt).strip()
+    try:
+        number = int(text)
+    except ValueError:
+        print("Please enter a number.")
+        return None
+
+    if not 1 <= number <= len(tasks):
+        print(f"Please choose a number from 1 to {len(tasks)}.")
+        return None
+    return number - 1
+```
+
+The user sees numbers starting at 1, but lists start at 0, so the function returns `number - 1`. It returns `None` when something is wrong, after already explaining the problem to the user.
+
+## Step 5: Complete, Remove, and Clear
+
+```python
+def complete_task(tasks, index):
+    tasks[index]["done"] = True
+
+
+def remove_task(tasks, index):
+    return tasks.pop(index)
+
+
+def clear_completed(tasks):
+    """Remove finished tasks. Return how many were removed."""
+    remaining = [task for task in tasks if not task["done"]]
+    removed = len(tasks) - len(remaining)
+    tasks[:] = remaining
+    return removed
+```
+
+Look closely at the last function. The line `tasks[:] = remaining` replaces the **contents** of the existing list. If we wrote `tasks = remaining`, we would only make the local name `tasks` point to a new list, and the caller's list would stay unchanged.
+
+**Python code**
+
+```python
+from todo import add_task, clear_completed, complete_task, remove_task, show_tasks
+
+
+def wrong_clear(tasks):
+    tasks = [task for task in tasks if not task["done"]]
+
+
+data = []
+add_task(data, "Buy milk")
+add_task(data, "Study Python")
+complete_task(data, 1)
+
+wrong_clear(data)
+print(len(data))
+
+print(clear_completed(data))
+print(len(data))
+
+removed = remove_task(data, 0)
+print(removed["title"])
+show_tasks(data)
+```
+
+**Output**
+
+```text
+2
+1
+1
+Buy milk
+Your to-do list is empty.
+```
+
+`wrong_clear()` changed nothing, so the list still had 2 tasks. `clear_completed()` removed the finished one and reported `1`.
+
+## Step 6: Connect the Menu to the Operations
+
+These small functions combine asking the user, changing the list, saving, and reporting.
+
+```python
+def add_from_user(tasks):
+    title = input("New task: ")
+    try:
+        task = add_task(tasks, title)
+    except ValueError as error:
+        print(f"Error: {error}.")
+        return
+    save_tasks(tasks)
+    print(f"Added: {task['title']}")
+
+
+def complete_from_user(tasks):
+    show_tasks(tasks)
+    index = get_task_index(tasks, "Number of the task to mark as done: ")
+    if index is not None:
+        complete_task(tasks, index)
+        save_tasks(tasks)
+        print("Marked as done.")
+
+
+def remove_from_user(tasks):
+    show_tasks(tasks)
+    index = get_task_index(tasks, "Number of the task to remove: ")
+    if index is not None:
+        task = remove_task(tasks, index)
+        save_tasks(tasks)
+        print(f"Removed: {task['title']}")
+```
+
+Every function that changes the list calls `save_tasks()` straight afterwards. The file is therefore always up to date, even if the program is closed unexpectedly.
+
+## Step 7: The Main Loop
+
+```python
+def main():
+    tasks = load_tasks()
+    print("=== To-Do List ===")
+
+    while True:
+        print(f"\n{MENU}")
+        choice = input("Choose an option (1-6): ").strip()
+
+        if choice == "1":
+            add_from_user(tasks)
+        elif choice == "2":
+            show_tasks(tasks)
+        elif choice == "3":
+            complete_from_user(tasks)
+        elif choice == "4":
+            remove_from_user(tasks)
+        elif choice == "5":
+            removed = clear_completed(tasks)
+            save_tasks(tasks)
+            print(f"Removed {removed} completed task(s).")
+        elif choice == "6":
+            break
+        else:
+            print("Invalid option. Please choose a number from 1 to 6.")
+
+    print("Goodbye!")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+`main()` loads the tasks once at the start, then repeats the menu until the user chooses 6. Because each option has its own small function, the loop stays short and easy to read.
+
+## Complete Program
+
+Save the program as `todo.py` and run it with `python todo.py`.
+
+**File: todo.py**
+
+```python
+"""A command-line to-do list that saves its tasks to a file."""
+
+import json
+from pathlib import Path
+
+TASKS_FILE = Path("tasks.json")
+
+MENU = """1. Add a task
+2. View tasks
+3. Mark a task as done
+4. Remove a task
+5. Clear completed tasks
+6. Quit"""
+
+
+def load_tasks(path=TASKS_FILE):
+    """Read the tasks from a JSON file. Return an empty list if there are none."""
+    path = Path(path)
+    if not path.exists():
+        return []
+
+    try:
+        with open(path, encoding="utf-8") as file:
+            tasks = json.load(file)
+        if not isinstance(tasks, list):
+            raise ValueError("the file does not contain a list")
+    except ValueError:
+        backup = path.with_suffix(".bak")
+        path.replace(backup)
+        print(f"{path} could not be read, so it was saved as {backup}.")
+        return []
+    return tasks
+
+
+def save_tasks(tasks, path=TASKS_FILE):
+    try:
+        with open(path, "w", encoding="utf-8") as file:
+            json.dump(tasks, file, indent=2, ensure_ascii=False)
+    except OSError as error:
+        print(f"Warning: could not save your tasks ({error}).")
+
+
+def add_task(tasks, title):
+    title = title.strip()
+    if not title:
+        raise ValueError("a task cannot be empty")
+    task = {"title": title, "done": False}
+    tasks.append(task)
+    return task
+
+
+def show_tasks(tasks):
+    if not tasks:
+        print("Your to-do list is empty.")
+        return
+    for number, task in enumerate(tasks, start=1):
+        mark = "x" if task["done"] else " "
+        print(f"{number}. [{mark}] {task['title']}")
+
+
+def get_task_index(tasks, prompt):
+    """Ask for a task number. Return its list index, or None if it is invalid."""
+    if not tasks:
+        print("There are no tasks yet.")
+        return None
+
+    text = input(prompt).strip()
+    try:
+        number = int(text)
+    except ValueError:
+        print("Please enter a number.")
+        return None
+
+    if not 1 <= number <= len(tasks):
+        print(f"Please choose a number from 1 to {len(tasks)}.")
+        return None
+    return number - 1
+
+
+def complete_task(tasks, index):
+    tasks[index]["done"] = True
+
+
+def remove_task(tasks, index):
+    return tasks.pop(index)
+
+
+def clear_completed(tasks):
+    """Remove finished tasks. Return how many were removed."""
+    remaining = [task for task in tasks if not task["done"]]
+    removed = len(tasks) - len(remaining)
+    tasks[:] = remaining
+    return removed
+
+
+def add_from_user(tasks):
+    title = input("New task: ")
+    try:
+        task = add_task(tasks, title)
+    except ValueError as error:
+        print(f"Error: {error}.")
+        return
+    save_tasks(tasks)
+    print(f"Added: {task['title']}")
+
+
+def complete_from_user(tasks):
+    show_tasks(tasks)
+    index = get_task_index(tasks, "Number of the task to mark as done: ")
+    if index is not None:
+        complete_task(tasks, index)
+        save_tasks(tasks)
+        print("Marked as done.")
+
+
+def remove_from_user(tasks):
+    show_tasks(tasks)
+    index = get_task_index(tasks, "Number of the task to remove: ")
+    if index is not None:
+        task = remove_task(tasks, index)
+        save_tasks(tasks)
+        print(f"Removed: {task['title']}")
+
+
+def main():
+    tasks = load_tasks()
+    print("=== To-Do List ===")
+
+    while True:
+        print(f"\n{MENU}")
+        choice = input("Choose an option (1-6): ").strip()
+
+        if choice == "1":
+            add_from_user(tasks)
+        elif choice == "2":
+            show_tasks(tasks)
+        elif choice == "3":
+            complete_from_user(tasks)
+        elif choice == "4":
+            remove_from_user(tasks)
+        elif choice == "5":
+            removed = clear_completed(tasks)
+            save_tasks(tasks)
+            print(f"Removed {removed} completed task(s).")
+        elif choice == "6":
+            break
+        else:
+            print("Invalid option. Please choose a number from 1 to 6.")
+
+    print("Goodbye!")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+## Sample Runs
+
+In the first run, the list starts empty. The user adds two tasks, tries to add a blank one, marks the second task as done, views the list, and quits.
+
+```text
+=== To-Do List ===
+
+1. Add a task
+2. View tasks
+3. Mark a task as done
+4. Remove a task
+5. Clear completed tasks
+6. Quit
+Choose an option (1-6): 2
+Your to-do list is empty.
+
+1. Add a task
+2. View tasks
+3. Mark a task as done
+4. Remove a task
+5. Clear completed tasks
+6. Quit
+Choose an option (1-6): 1
+New task: Buy milk
+Added: Buy milk
+
+1. Add a task
+2. View tasks
+3. Mark a task as done
+4. Remove a task
+5. Clear completed tasks
+6. Quit
+Choose an option (1-6): 1
+New task: Study Python
+Added: Study Python
+
+1. Add a task
+2. View tasks
+3. Mark a task as done
+4. Remove a task
+5. Clear completed tasks
+6. Quit
+Choose an option (1-6): 1
+New task:    
+Error: a task cannot be empty.
+
+1. Add a task
+2. View tasks
+3. Mark a task as done
+4. Remove a task
+5. Clear completed tasks
+6. Quit
+Choose an option (1-6): 3
+1. [ ] Buy milk
+2. [ ] Study Python
+Number of the task to mark as done: 2
+Marked as done.
+
+1. Add a task
+2. View tasks
+3. Mark a task as done
+4. Remove a task
+5. Clear completed tasks
+6. Quit
+Choose an option (1-6): 2
+1. [ ] Buy milk
+2. [x] Study Python
+
+1. Add a task
+2. View tasks
+3. Mark a task as done
+4. Remove a task
+5. Clear completed tasks
+6. Quit
+Choose an option (1-6): 6
+Goodbye!
+```
+
+The tasks were saved to `tasks.json` in the folder where the program ran. This is its content, in readable JSON.
+
+```json
+[
+  {
+    "title": "Buy milk",
+    "done": false
+  },
+  {
+    "title": "Study Python",
+    "done": true
+  }
+]```
+
+In the second run, the program starts again. The tasks come back from the file. The user clears the completed task, views the list, and quits.
+
+```text
+=== To-Do List ===
+
+1. Add a task
+2. View tasks
+3. Mark a task as done
+4. Remove a task
+5. Clear completed tasks
+6. Quit
+Choose an option (1-6): 2
+1. [ ] Buy milk
+2. [x] Study Python
+
+1. Add a task
+2. View tasks
+3. Mark a task as done
+4. Remove a task
+5. Clear completed tasks
+6. Quit
+Choose an option (1-6): 5
+Removed 1 completed task(s).
+
+1. Add a task
+2. View tasks
+3. Mark a task as done
+4. Remove a task
+5. Clear completed tasks
+6. Quit
+Choose an option (1-6): 2
+1. [ ] Buy milk
+
+1. Add a task
+2. View tasks
+3. Mark a task as done
+4. Remove a task
+5. Clear completed tasks
+6. Quit
+Choose an option (1-6): 6
+Goodbye!
+```
+
+## How It Works
+
+- **Data first.** Because a task is a plain dictionary, saving to JSON needs no conversion.
+- **Small functions.** Each function does one job: change the data, ask the user, or save. This keeps `main()` short.
+- **Save after every change.** The file never falls behind the list in memory.
+- **Defensive loading.** A missing, damaged, or wrongly shaped file never crashes the program or destroys data.
+- **Mutating in place.** Functions that change the list in place, such as `complete_task()` and `clear_completed()`, return nothing useful or a count, while `add_task()` returns the new task. Choose each return value to suit how it is used.
+
+## Common Problems
+
+| Problem | Likely cause |
+| --- | --- |
+| My tasks disappeared | `tasks.json` is saved in the folder where you ran the program. Running it from another folder starts a fresh list there. To keep the file beside the script, use `TASKS_FILE = Path(__file__).with_name("tasks.json")` |
+| A `tasks.bak` file appeared | The data file was damaged, and the program saved a copy instead of overwriting it. Open it, fix it, and rename it to `tasks.json` |
+| Non-English task titles look garbled | The file was opened without `encoding="utf-8"` |
+| Clearing completed tasks does nothing | The function used `tasks = remaining` instead of `tasks[:] = remaining` |
+| `IndexError` when marking a task done | The task number was not converted into a list index, or the range check is missing |
+
+## Challenges
+
+1. **Edit a task:** add a menu option that changes a task's title.
+2. **Due dates:** store an optional due date and show overdue tasks first, using `datetime`.
+3. **Priorities:** add `high`, `medium` and `low`, and sort the list by priority.
+4. **Search:** list only the tasks that contain a word typed by the user.
+5. **Undo:** remember the last removed task and let the user restore it.
+6. **Export:** write the tasks to a CSV file with the `csv` module.
+7. **Tests:** write `assert` checks for `add_task()` and `clear_completed()`.
+
+## Key Points
+
+- Store each record as a dictionary, and keep the records in a list.
+- JSON maps neatly onto lists and dictionaries, so `json.dump()` and `json.load()` do most of the work.
+- Handle a missing file and a damaged file differently, and never destroy the user's data.
+- `JSONDecodeError` is a kind of `ValueError`.
+- Use `tasks[:] = new_list` to replace the contents of a list inside a function.
+- Save after every change so the file is always current.
+- Small, single-purpose functions keep the main loop simple.

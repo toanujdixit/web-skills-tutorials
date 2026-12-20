@@ -43,7 +43,6 @@ export const pythonNavigation: SidebarGroup[] = [
       { label: "Sets Operations", href: "/python/sets-operations", slug: "sets-operations", contentFile: "41-sets-operations" },
       { label: "Dictionaries", href: "/python/dictionaries", slug: "dictionaries", contentFile: "42-dictionaries" },
       { label: "Dictionaries Operations", href: "/python/dictionaries-operations", slug: "dictionaries-operations", contentFile: "42-dictionaries-operations"},
-      { label: "Indexing and Slicing", href: "/python/indexing-and-slicing", slug: "indexing-and-slicing", contentFile: "44-indexing-and-slicing", comingSoon: true },
     ],
   },
   {
@@ -64,17 +63,17 @@ export const pythonNavigation: SidebarGroup[] = [
     title: "Errors, Files and Modules",
     items: [
       { label: "Try and Except", href: "/python/try-and-except", slug: "try-and-except", contentFile: "72-try-except" },
-      { label: "Reading and Writing Files", href: "/python/reading-and-writing-files", slug: "reading-and-writing-files", contentFile: "74-reading-and-writing-files" },
-      { label: "Modules and Import", href: "/python/modules-and-import", slug: "modules-and-import", contentFile: "76-modules-and-import" },
+      { label: "Reading and Writing Files", href: "/python/reading-and-writing-files", slug: "reading-and-writing-files", contentFile: "76-reading-and-writing-files" },
+      { label: "Modules and Import", href: "/python/modules-and-import", slug: "modules-and-import", contentFile: "74-modules-and-import" },
       { label: "pip", href: "/python/pip", slug: "pip", contentFile: "78-pip"},
     ],
   },
   {
     title: "Mini Projects",
     items: [
-      { label: "Calculator", comingSoon: true },
-      { label: "Number Guessing Game", comingSoon: true },
-      { label: "To-Do List", comingSoon: true },
+      { label: "Calculator", href: "/python/calculator", slug: "calculator", contentFile: "1002-calculator"  },
+      { label: "Number Guessing Game", href: "/python/number-guessing-game", slug: "number-guessing-game", contentFile: "1003-number-guessing-game"},
+      { label: "To-Do List", href: "/python/to-do-list", slug: "to-do-list", contentFile: "1004-to-do-list" },
     ],
   }/*,
   {

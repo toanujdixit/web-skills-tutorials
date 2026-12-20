@@ -1,0 +1,511 @@
+export const metadata = {
+  title: "Python Project: Number Guessing Game",
+  description: "Build a number guessing game in Python with levels, hints, limited attempts, input validation, and best scores, using loops, functions, and the random module.",
+  subject: "Python",
+  difficulty: "Beginner",
+  readingTime: "25 min",
+};
+
+
+In this project you will build a number guessing game. The computer picks a secret number, and the player tries to find it using the hints "too low" and "too high". The game has three difficulty levels, a limited number of attempts, and a best score for each level.
+
+## What You Will Build
+
+- A secret number chosen at random.
+- Three levels (Easy, Medium and Hard) with different ranges and attempt limits.
+- Hints after every wrong guess.
+- Input checking: letters and out-of-range numbers do not use up an attempt.
+- A "Play again?" option, and the best score for each level in the current session.
+
+## Skills You Will Use
+
+| Skill | Where it appears in the project |
+| --- | --- |
+| `random` module | `random.randint()` chooses the secret number |
+| `for` loop with `range()` | Counts the attempts |
+| `while` loop | Repeats input until it is valid, and repeats whole games |
+| `if`, `elif`, `else` | Comparing the guess with the secret |
+| Functions and default arguments | `play_round(..., secret=None)` |
+| Dictionaries and tuples | The `LEVELS` table and unpacking |
+| `try` and `except` | Handling text that is not a whole number |
+
+## Plan
+
+1. Describe the levels in a dictionary.
+2. Write a function that compares a guess with the secret.
+3. Write a function that reads a valid guess.
+4. Write the function that plays one round.
+5. Add level selection and "play again".
+6. Tie everything together in `main()`, with best scores.
+
+## Step 1: Describe the Levels
+
+Create a file named `guessing_game.py`. Instead of writing the level details all through the code, keep them in one table at the top.
+
+```python
+import random
+
+# level key: (name, highest number, attempts allowed)
+LEVELS = {
+    "1": ("Easy", 50, 10),
+    "2": ("Medium", 100, 7),
+    "3": ("Hard", 500, 9),
+}
+```
+
+Each value is a **tuple** of three items: the level's name, the highest possible number, and the number of attempts. Later we will unpack the tuple into three variables. To change the difficulty, or to add a level, you only edit this table.
+
+## Step 2: Compare a Guess with the Secret
+
+```python
+def check_guess(guess, secret):
+    """Return 'correct', 'too low' or 'too high'."""
+    if guess == secret:
+        return "correct"
+    if guess < secret:
+        return "too low"
+    return "too high"
+```
+
+This function only compares two numbers and returns text. It does not use `input()` or `print()`, so it is easy to test.
+
+**Python code**
+
+```python
+from guessing_game import check_guess
+
+print(check_guess(42, 42))
+print(check_guess(25, 42))
+print(check_guess(50, 42))
+```
+
+**Output**
+
+```text
+correct
+too low
+too high
+```
+
+## Step 3: Read a Valid Guess
+
+```python
+def get_guess(low, high):
+    while True:
+        text = input(f"Your guess ({low}-{high}): ").strip()
+        try:
+            guess = int(text)
+        except ValueError:
+            print("  Please enter a whole number.")
+            continue
+        if not low <= guess <= high:
+            print(f"  The number is between {low} and {high}.")
+            continue
+        return guess
+```
+
+Key ideas:
+
+- The loop is **inside** this function. Mistakes such as typing `abc` or `150` repeat the question here, so they do not count as an attempt.
+- `int(text)` raises `ValueError` for anything that is not a whole number.
+- `low <= guess <= high` is a **chained comparison**. It means `low <= guess and guess <= high`.
+- `not low <= guess <= high` reads as `not (low <= guess <= high)`, because comparisons are evaluated before `not`.
+
+## Step 4: Play One Round
+
+```python
+def play_round(high, max_attempts, secret=None):
+    """Play one game. Return the attempts used, or None if the player lost."""
+    if secret is None:
+        secret = random.randint(1, high)
+
+    print(f"I'm thinking of a number between 1 and {high}.")
+    print(f"You have {max_attempts} attempts.")
+
+    for attempt in range(1, max_attempts + 1):
+        print(f"\nAttempt {attempt} of {max_attempts}")
+        guess = get_guess(1, high)
+        result = check_guess(guess, secret)
+
+        if result == "correct":
+            word = "attempt" if attempt == 1 else "attempts"
+            print(f"Correct! You found it in {attempt} {word}.")
+            return attempt
+        print(f"  {guess} is {result}.")
+
+    print(f"\nOut of attempts. The number was {secret}.")
+    return None
+```
+
+How the round works:
+
+- `range(1, max_attempts + 1)` gives the attempt numbers `1, 2, 3, ...` up to the limit.
+- A correct guess ends the function at once with `return attempt`, so the loop stops.
+- If the loop finishes without a correct guess, the player has lost. The function prints the secret and returns `None`.
+- The caller can tell the result from the return value: a number means a win in that many attempts, and `None` means a loss.
+
+### Why `secret=None`?
+
+The `secret` parameter lets tests choose the number, so a round can be repeated exactly. When it is `None`, the function picks a random number itself.
+
+It is tempting to write `secret=random.randint(1, 100)` as the default, but that would be a bug. A default value is evaluated **once**, when the function is defined, so every game would use the same number. This is the same rule you met in the lesson on mutable default arguments.
+
+**Python code**
+
+```python
+import random
+
+
+def bad_round(secret=random.randint(1, 100)):
+    return secret
+
+
+print(bad_round() == bad_round())
+```
+
+**Output**
+
+```text
+True
+```
+
+The two calls always return the same "random" number.
+
+## Step 5: Levels and "Play Again"
+
+```python
+def choose_level():
+    print("\nChoose a level:")
+    for key, (name, high, attempts) in LEVELS.items():
+        print(f"  {key}. {name} (1-{high}, {attempts} attempts)")
+
+    while True:
+        choice = input("Level: ").strip()
+        if choice in LEVELS:
+            return LEVELS[choice]
+        print("  Please choose 1, 2 or 3.")
+
+
+def ask_yes_no(question):
+    while True:
+        answer = input(f"{question} (y/n): ").strip().lower()
+        if answer in ("y", "yes"):
+            return True
+        if answer in ("n", "no"):
+            return False
+        print("  Please type y or n.")
+```
+
+In `for key, (name, high, attempts) in LEVELS.items()`, each item of the dictionary is a pair `(key, value)`, and the value is itself a tuple. Python can unpack both levels at once.
+
+`choose_level()` returns the whole tuple, and `ask_yes_no()` returns `True` or `False`, so the code that calls them stays simple.
+
+## Step 6: The Main Function
+
+```python
+def main():
+    print("=== Number Guessing Game ===")
+    best_scores = {}
+
+    while True:
+        name, high, max_attempts = choose_level()
+        attempts = play_round(high, max_attempts)
+
+        if attempts is not None:
+            best = best_scores.get(name)
+            if best is None or attempts < best:
+                best_scores[name] = attempts
+                print(f"New best score for {name}: {attempts}!")
+
+        if not ask_yes_no("\nPlay again?"):
+            break
+
+    if best_scores:
+        print("\nBest scores this session:")
+        for name, attempts in best_scores.items():
+            print(f"  {name}: {attempts}")
+    print("Thanks for playing!")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+- `name, high, max_attempts = choose_level()` unpacks the returned tuple.
+- `best_scores` is a dictionary from level name to the fewest attempts so far. `best_scores.get(name)` returns `None` if that level has not been won yet.
+- We test `attempts is not None` first, because a lost game returns `None`, and `None < 5` would raise a `TypeError`.
+- `best is None or attempts < best` is safe: when `best` is `None`, the first part is true and Python never evaluates the comparison.
+
+## Complete Program
+
+Save the whole program as `guessing_game.py` and run it with `python guessing_game.py`.
+
+**File: guessing_game.py**
+
+```python
+"""A number guessing game."""
+
+import random
+
+# level key: (name, highest number, attempts allowed)
+LEVELS = {
+    "1": ("Easy", 50, 10),
+    "2": ("Medium", 100, 7),
+    "3": ("Hard", 500, 9),
+}
+
+
+def check_guess(guess, secret):
+    """Return 'correct', 'too low' or 'too high'."""
+    if guess == secret:
+        return "correct"
+    if guess < secret:
+        return "too low"
+    return "too high"
+
+
+def get_guess(low, high):
+    while True:
+        text = input(f"Your guess ({low}-{high}): ").strip()
+        try:
+            guess = int(text)
+        except ValueError:
+            print("  Please enter a whole number.")
+            continue
+        if not low <= guess <= high:
+            print(f"  The number is between {low} and {high}.")
+            continue
+        return guess
+
+
+def play_round(high, max_attempts, secret=None):
+    """Play one game. Return the attempts used, or None if the player lost."""
+    if secret is None:
+        secret = random.randint(1, high)
+
+    print(f"I'm thinking of a number between 1 and {high}.")
+    print(f"You have {max_attempts} attempts.")
+
+    for attempt in range(1, max_attempts + 1):
+        print(f"\nAttempt {attempt} of {max_attempts}")
+        guess = get_guess(1, high)
+        result = check_guess(guess, secret)
+
+        if result == "correct":
+            word = "attempt" if attempt == 1 else "attempts"
+            print(f"Correct! You found it in {attempt} {word}.")
+            return attempt
+        print(f"  {guess} is {result}.")
+
+    print(f"\nOut of attempts. The number was {secret}.")
+    return None
+
+
+def choose_level():
+    print("\nChoose a level:")
+    for key, (name, high, attempts) in LEVELS.items():
+        print(f"  {key}. {name} (1-{high}, {attempts} attempts)")
+
+    while True:
+        choice = input("Level: ").strip()
+        if choice in LEVELS:
+            return LEVELS[choice]
+        print("  Please choose 1, 2 or 3.")
+
+
+def ask_yes_no(question):
+    while True:
+        answer = input(f"{question} (y/n): ").strip().lower()
+        if answer in ("y", "yes"):
+            return True
+        if answer in ("n", "no"):
+            return False
+        print("  Please type y or n.")
+
+
+def main():
+    print("=== Number Guessing Game ===")
+    best_scores = {}
+
+    while True:
+        name, high, max_attempts = choose_level()
+        attempts = play_round(high, max_attempts)
+
+        if attempts is not None:
+            best = best_scores.get(name)
+            if best is None or attempts < best:
+                best_scores[name] = attempts
+                print(f"New best score for {name}: {attempts}!")
+
+        if not ask_yes_no("\nPlay again?"):
+            break
+
+    if best_scores:
+        print("\nBest scores this session:")
+        for name, attempts in best_scores.items():
+            print(f"  {name}: {attempts}")
+    print("Thanks for playing!")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+## Sample Run
+
+For this run the secret number was 42. The player first types `abc` and `150`, which are rejected without using up an attempt. Then they win a Medium game in 3 attempts, and a second Easy game in 1.
+
+```text
+=== Number Guessing Game ===
+
+Choose a level:
+  1. Easy (1-50, 10 attempts)
+  2. Medium (1-100, 7 attempts)
+  3. Hard (1-500, 9 attempts)
+Level: 2
+I'm thinking of a number between 1 and 100.
+You have 7 attempts.
+
+Attempt 1 of 7
+Your guess (1-100): abc
+  Please enter a whole number.
+Your guess (1-100): 150
+  The number is between 1 and 100.
+Your guess (1-100): 50
+  50 is too high.
+
+Attempt 2 of 7
+Your guess (1-100): 25
+  25 is too low.
+
+Attempt 3 of 7
+Your guess (1-100): 42
+Correct! You found it in 3 attempts.
+New best score for Medium: 3!
+
+Play again? (y/n): y
+
+Choose a level:
+  1. Easy (1-50, 10 attempts)
+  2. Medium (1-100, 7 attempts)
+  3. Hard (1-500, 9 attempts)
+Level: 1
+I'm thinking of a number between 1 and 50.
+You have 10 attempts.
+
+Attempt 1 of 10
+Your guess (1-50): 42
+Correct! You found it in 1 attempt.
+New best score for Easy: 1!
+
+Play again? (y/n): n
+
+Best scores this session:
+  Medium: 3
+  Easy: 1
+Thanks for playing!
+```
+
+Your own game will pick different numbers, so your hints will differ.
+
+### Testing a Lost Game
+
+Waiting to lose a real game is slow. Because `play_round()` accepts a `secret`, you can test a loss in a few lines.
+
+```python
+from guessing_game import play_round
+
+play_round(10, 3, secret=7)
+```
+
+Run it, and type `5`, `9` and `8` when you are asked for guesses. The output looks like this:
+
+```text
+I'm thinking of a number between 1 and 10.
+You have 3 attempts.
+
+Attempt 1 of 3
+Your guess (1-10): 5
+  5 is too low.
+
+Attempt 2 of 3
+Your guess (1-10): 9
+  9 is too high.
+
+Attempt 3 of 3
+Your guess (1-10): 8
+  8 is too high.
+
+Out of attempts. The number was 7.
+```
+
+## Winning Strategy: Halve the Range
+
+A player who always guesses the middle of the remaining range removes half of the possibilities with every guess. This is called **binary search**. The code below plays that strategy against every possible secret number and reports the worst case.
+
+**Python code**
+
+```python
+def binary_search_guesses(secret, high):
+    low = 1
+    guesses = 0
+    while True:
+        guess = (low + high) // 2
+        guesses += 1
+        if guess == secret:
+            return guesses
+        if guess < secret:
+            low = guess + 1
+        else:
+            high = guess - 1
+
+
+for high in (50, 100, 500):
+    worst = max(binary_search_guesses(n, high) for n in range(1, high + 1))
+    print(high, worst)
+```
+
+**Output**
+
+```text
+50 6
+100 7
+500 9
+```
+
+This is why the levels give 7 attempts for 1 to 100 and 9 attempts for 1 to 500: a perfect player can always win, but only just. Easy allows 10 attempts, which is generous.
+
+## How It Works
+
+- **Logic and input are separate.** `check_guess()` makes the decisions, `get_guess()` handles the keyboard, and `play_round()` coordinates them.
+- **Data lives in a table.** The levels are in a dictionary, so the code has no repeated numbers.
+- **Functions return values.** `play_round()` returns the attempts used, or `None`, and `main()` decides what to do with that.
+- **Input is validated at one point.** `get_guess()` guarantees that only valid guesses reach the game logic.
+
+## Common Problems
+
+| Problem | Likely cause |
+| --- | --- |
+| The secret number is the same in every game | `random.randint()` is used as a default argument, so it ran only once |
+| `TypeError: '<' not supported between 'int' and 'NoneType'` | `attempts` was compared before checking `attempts is not None` |
+| Invalid input uses up an attempt | The validation loop is outside `get_guess()`, or inside the attempts loop |
+| The loop runs one attempt too few | `range(max_attempts)` was used. It starts at 0, so use `range(1, max_attempts + 1)` |
+| The game ends after one round | The `ask_yes_no()` result is ignored, or `break` is missing |
+
+## Challenges
+
+1. **Save the best scores:** keep them in a JSON file so they survive between runs, using the files lesson.
+2. **Warmer or colder:** after the first guess, say whether the new guess is closer than the previous one.
+3. **Give up:** let the player type `q` to quit a round and reveal the number.
+4. **Custom range:** ask the player for the highest number, and work out a fair number of attempts with `math.ceil(math.log2(high))`.
+5. **Reverse the roles:** think of a number, and have the computer guess it using binary search.
+6. **Timer:** record how long a round took with the `time` module and show it at the end.
+
+## Key Points
+
+- Use `random.randint(low, high)` to pick a random whole number. The upper end is included.
+- Put the validation loop inside a function that returns only valid values.
+- A function can return a value in one case and `None` in another. Check for `None` before using the result.
+- Never use a call such as `random.randint()` as a default argument. It runs only once.
+- Store settings in a dictionary instead of repeating numbers in the code.
+- Keep decision logic free of `input()` and `print()` so it is simple to test.

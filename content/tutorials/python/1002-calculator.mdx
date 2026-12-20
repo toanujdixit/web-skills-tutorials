@@ -1,0 +1,572 @@
+export const metadata = {
+  title: "Python Project: Calculator",
+  description: "Build a command-line calculator in Python using functions, dictionaries, loops, input validation, and error handling.",
+  subject: "Python",
+  difficulty: "Beginner",
+  readingTime: "25 min",
+};
+
+
+In this project you will build a calculator that runs in the terminal. It keeps asking for calculations until you quit, politely rejects bad input, handles errors such as division by zero, and remembers a history of your results.
+
+Along the way you will practise functions, dictionaries, loops, `try` and `except`, and modules, all in one small program.
+
+## What You Will Build
+
+- Six operations: addition, subtraction, multiplication, division, remainder, and power.
+- A menu that repeats until the user types `q`.
+- Input checking: letters, `nan` and `inf` are rejected, and the user is asked again.
+- Clear error messages for division by zero and impossible calculations.
+- A history of the calculations made in this session.
+
+Here is a short run of the finished program.
+
+```text
+=== Simple Calculator ===
+
+Operations:  +  -  *  /  %  **
+Other:       h = history, q = quit
+Choose: +
+First number: 12
+Second number: 8
+Result: 12 + 8 = 20
+
+Operations:  +  -  *  /  %  **
+Other:       h = history, q = quit
+Choose: q
+Goodbye!
+```
+
+## Skills You Will Use
+
+| Skill | Where it appears in the project |
+| --- | --- |
+| Functions | One function per operation, and helpers for input and output |
+| Dictionaries | `OPERATIONS` connects each symbol to its function |
+| `while` loops, `break`, `continue` | The main loop and the number-reading loop |
+| `try` and `except` | Rejecting bad input and handling math errors |
+| f-strings | Building the result lines |
+| Modules | `math.isfinite()` and the `__name__` guard |
+
+## Plan
+
+1. Write one small function for each operation.
+2. Connect the menu symbols to the functions with a dictionary.
+3. Write a function that prints numbers nicely.
+4. Write a function that reads a number safely.
+5. Add the menu and the history display.
+6. Tie everything together in a main loop.
+
+A good design rule for this project is to keep the **calculating** separate from the **talking to the user**. Functions such as `add()` and `calculate()` never call `input()` or `print()`. That makes them easy to test and to reuse.
+
+## Step 1: Write the Operations
+
+Create a file named `calculator.py` and start with one function for each operation.
+
+```python
+import math
+
+
+def add(a, b):
+    return a + b
+
+
+def subtract(a, b):
+    return a - b
+
+
+def multiply(a, b):
+    return a * b
+
+
+def divide(a, b):
+    if b == 0:
+        raise ZeroDivisionError("cannot divide by zero")
+    return a / b
+
+
+def modulus(a, b):
+    if b == 0:
+        raise ZeroDivisionError("cannot find a remainder when dividing by zero")
+    return a % b
+
+
+def power(a, b):
+    if a < 0 and not float(b).is_integer():
+        raise ValueError("a negative number cannot be raised to a fractional power")
+    return a ** b
+```
+
+Some points to notice:
+
+- `divide()` and `modulus()` raise `ZeroDivisionError` themselves, with a friendly message that we control.
+- `power()` guards against one special case. In Python, a negative number raised to a fractional power gives a **complex number**, which this calculator does not support.
+
+You can test the functions from a separate file placed next to `calculator.py`, or in the Python shell started in the same folder.
+
+**Python code**
+
+```python
+from calculator import add, divide, multiply, power
+
+print(add(2, 3))
+print(multiply(4, 2.5))
+print(power(2, 10))
+print((-8) ** 0.5)
+
+try:
+    divide(1, 0)
+except ZeroDivisionError as error:
+    print("Error:", error)
+```
+
+**Output**
+
+```text
+5
+10.0
+1024
+(1.7319121124709868e-16+2.8284271247461903j)
+Error: cannot divide by zero
+```
+
+The complex result on the fourth line shows why `power()` needs its guard.
+
+## Step 2: Connect Symbols to Functions
+
+A beginner's first idea is a long `if`, `elif` chain, one branch for each symbol. A cleaner way is a **dictionary** whose keys are the symbols and whose values are the functions themselves. Functions are objects, so they can be stored in a dictionary.
+
+```python
+OPERATIONS = {
+    "+": add,
+    "-": subtract,
+    "*": multiply,
+    "/": divide,
+    "%": modulus,
+    "**": power,
+}
+
+
+def calculate(symbol, a, b):
+    result = OPERATIONS[symbol](a, b)
+    if not math.isfinite(result):
+        raise OverflowError("result is too large")
+    return result
+```
+
+`OPERATIONS[symbol]` looks up the function, and `(a, b)` calls it. To add a new operation later, you write one function and add one line to the dictionary.
+
+The `isfinite()` check matters because float arithmetic can overflow to `inf` without raising an error. For example, `1e308 * 10` quietly becomes `inf`. We turn that into a clear error.
+
+**Python code**
+
+```python
+from calculator import OPERATIONS, calculate
+
+print(OPERATIONS["+"](7, 5))
+print(calculate("/", 9, 4))
+print(calculate("**", 2, 3))
+
+try:
+    calculate("*", 1e308, 10)
+except OverflowError as error:
+    print("Error:", error)
+```
+
+**Output**
+
+```text
+12
+2.25
+8
+Error: result is too large
+```
+
+## Step 3: Show Numbers Nicely
+
+Python prints `8.0` for a float. A calculator should show `8`. Floats also have tiny rounding errors, such as `0.1 + 0.2` giving `0.30000000000000004`. One helper function fixes both.
+
+```python
+def format_number(value):
+    """Show 8.0 as 8, and round long decimals."""
+    value = float(value)
+    if value.is_integer() and abs(value) < 1e15:
+        return str(int(value))
+    return str(round(value, 6))
+```
+
+The `abs(value) < 1e15` test stops very large whole numbers from printing hundreds of digits. They fall through to `round()`, which prints them in scientific notation.
+
+**Python code**
+
+```python
+from calculator import format_number
+
+print(0.1 + 0.2)
+print(format_number(0.1 + 0.2))
+print(format_number(8.0))
+print(format_number(10 / 3))
+print(format_number(2.5))
+print(format_number(1e20))
+```
+
+**Output**
+
+```text
+0.30000000000000004
+0.3
+8
+3.333333
+2.5
+1e+20
+```
+
+## Step 4: Read Numbers Safely
+
+`input()` always returns text, and users sometimes type nonsense. The function below keeps asking until it gets a usable number.
+
+```python
+def get_number(prompt):
+    while True:
+        text = input(prompt).strip()
+        try:
+            number = float(text)
+        except ValueError:
+            print("  Please enter a valid number.")
+            continue
+        if not math.isfinite(number):
+            print("  Please enter a normal number (not nan or inf).")
+            continue
+        return number
+```
+
+How it works:
+
+- `.strip()` removes spaces around what the user typed.
+- `float(text)` raises `ValueError` for text such as `abc`. We catch it, print a message, and use `continue` to ask again.
+- Surprisingly, `float("nan")` and `float("inf")` are **valid** floats in Python, so a second check rejects them.
+- `return number` is reached only when the input passed both checks, and it ends the loop.
+
+## Step 5: The Menu and the History
+
+```python
+def show_menu():
+    print()
+    print("Operations:  +  -  *  /  %  **")
+    print("Other:       h = history, q = quit")
+
+
+def show_history(history):
+    if not history:
+        print("No calculations yet.")
+        return
+    print("History:")
+    for number, line in enumerate(history, start=1):
+        print(f"  {number}. {line}")
+```
+
+The history is a plain list of strings such as `"12 + 8 = 20"`. `enumerate(history, start=1)` numbers the lines from 1.
+
+## Step 6: The Main Loop
+
+```python
+def main():
+    history = []
+    print("=== Simple Calculator ===")
+
+    while True:
+        show_menu()
+        choice = input("Choose: ").strip().lower()
+
+        if choice == "q":
+            break
+        if choice == "h":
+            show_history(history)
+            continue
+        if choice not in OPERATIONS:
+            print("Invalid choice. Please pick an operation from the list.")
+            continue
+
+        a = get_number("First number: ")
+        b = get_number("Second number: ")
+
+        try:
+            result = calculate(choice, a, b)
+        except OverflowError:
+            print("Error: the result is too large.")
+        except (ValueError, ZeroDivisionError) as error:
+            print(f"Error: {error}.")
+        else:
+            expression = f"{format_number(a)} {choice} {format_number(b)}"
+            line = f"{expression} = {format_number(result)}"
+            print(f"Result: {line}")
+            history.append(line)
+
+    print("Goodbye!")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+Follow one pass through the loop:
+
+1. Show the menu and read the choice.
+2. `q` leaves the loop with `break`. `h` shows the history and uses `continue` to start the next pass. Anything unknown prints a message and also continues.
+3. For a valid operation, read two numbers.
+4. Try the calculation. Errors are reported, and the loop carries on.
+5. The `else` block runs only when no exception happened. It prints the result and saves it in the history.
+
+The last two lines are the **main guard** from the modules lesson. They run `main()` only when you run the file directly, so you can still import the functions from another file for testing.
+
+## Complete Program
+
+Here is the whole program. Save it as `calculator.py` and run it with `python calculator.py`.
+
+**File: calculator.py**
+
+```python
+"""A simple command-line calculator."""
+
+import math
+
+
+def add(a, b):
+    return a + b
+
+
+def subtract(a, b):
+    return a - b
+
+
+def multiply(a, b):
+    return a * b
+
+
+def divide(a, b):
+    if b == 0:
+        raise ZeroDivisionError("cannot divide by zero")
+    return a / b
+
+
+def modulus(a, b):
+    if b == 0:
+        raise ZeroDivisionError("cannot find a remainder when dividing by zero")
+    return a % b
+
+
+def power(a, b):
+    if a < 0 and not float(b).is_integer():
+        raise ValueError("a negative number cannot be raised to a fractional power")
+    return a ** b
+
+
+OPERATIONS = {
+    "+": add,
+    "-": subtract,
+    "*": multiply,
+    "/": divide,
+    "%": modulus,
+    "**": power,
+}
+
+
+def calculate(symbol, a, b):
+    result = OPERATIONS[symbol](a, b)
+    if not math.isfinite(result):
+        raise OverflowError("result is too large")
+    return result
+
+
+def format_number(value):
+    """Show 8.0 as 8, and round long decimals."""
+    value = float(value)
+    if value.is_integer() and abs(value) < 1e15:
+        return str(int(value))
+    return str(round(value, 6))
+
+
+def get_number(prompt):
+    while True:
+        text = input(prompt).strip()
+        try:
+            number = float(text)
+        except ValueError:
+            print("  Please enter a valid number.")
+            continue
+        if not math.isfinite(number):
+            print("  Please enter a normal number (not nan or inf).")
+            continue
+        return number
+
+
+def show_menu():
+    print()
+    print("Operations:  +  -  *  /  %  **")
+    print("Other:       h = history, q = quit")
+
+
+def show_history(history):
+    if not history:
+        print("No calculations yet.")
+        return
+    print("History:")
+    for number, line in enumerate(history, start=1):
+        print(f"  {number}. {line}")
+
+
+def main():
+    history = []
+    print("=== Simple Calculator ===")
+
+    while True:
+        show_menu()
+        choice = input("Choose: ").strip().lower()
+
+        if choice == "q":
+            break
+        if choice == "h":
+            show_history(history)
+            continue
+        if choice not in OPERATIONS:
+            print("Invalid choice. Please pick an operation from the list.")
+            continue
+
+        a = get_number("First number: ")
+        b = get_number("Second number: ")
+
+        try:
+            result = calculate(choice, a, b)
+        except OverflowError:
+            print("Error: the result is too large.")
+        except (ValueError, ZeroDivisionError) as error:
+            print(f"Error: {error}.")
+        else:
+            expression = f"{format_number(a)} {choice} {format_number(b)}"
+            line = f"{expression} = {format_number(result)}"
+            print(f"Result: {line}")
+            history.append(line)
+
+    print("Goodbye!")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+## Sample Run
+
+This run tries a normal calculation, a decimal result, division by zero, an invalid menu choice, bad numbers, an impossible power, a result that is too large, and a remainder by zero. Finally it shows the history.
+
+```text
+=== Simple Calculator ===
+
+Operations:  +  -  *  /  %  **
+Other:       h = history, q = quit
+Choose: +
+First number: 12
+Second number: 8
+Result: 12 + 8 = 20
+
+Operations:  +  -  *  /  %  **
+Other:       h = history, q = quit
+Choose: /
+First number: 10
+Second number: 3
+Result: 10 / 3 = 3.333333
+
+Operations:  +  -  *  /  %  **
+Other:       h = history, q = quit
+Choose: /
+First number: 5
+Second number: 0
+Error: cannot divide by zero.
+
+Operations:  +  -  *  /  %  **
+Other:       h = history, q = quit
+Choose: x
+Invalid choice. Please pick an operation from the list.
+
+Operations:  +  -  *  /  %  **
+Other:       h = history, q = quit
+Choose: *
+First number: abc
+  Please enter a valid number.
+First number: 4
+Second number: nan
+  Please enter a normal number (not nan or inf).
+Second number: 2.5
+Result: 4 * 2.5 = 10
+
+Operations:  +  -  *  /  %  **
+Other:       h = history, q = quit
+Choose: **
+First number: -8
+Second number: 0.5
+Error: a negative number cannot be raised to a fractional power.
+
+Operations:  +  -  *  /  %  **
+Other:       h = history, q = quit
+Choose: **
+First number: 2
+Second number: 1024
+Error: the result is too large.
+
+Operations:  +  -  *  /  %  **
+Other:       h = history, q = quit
+Choose: %
+First number: 7
+Second number: 0
+Error: cannot find a remainder when dividing by zero.
+
+Operations:  +  -  *  /  %  **
+Other:       h = history, q = quit
+Choose: h
+History:
+  1. 12 + 8 = 20
+  2. 10 / 3 = 3.333333
+  3. 4 * 2.5 = 10
+
+Operations:  +  -  *  /  %  **
+Other:       h = history, q = quit
+Choose: q
+Goodbye!
+```
+
+Notice what the history contains. Only the three successful calculations were saved. The errors were reported but not recorded.
+
+## How It Works
+
+- **Logic is separate from input and output.** `calculate()` knows nothing about the keyboard or the screen. Only `get_number()`, `main()` and the printing helpers do input and output.
+- **A dictionary replaces a long `if` chain.** The program asks the dictionary for the function instead of comparing the symbol against every option.
+- **Bad input is handled at the edge.** `get_number()` guarantees that the rest of the program only ever sees real, finite numbers.
+- **Errors are exceptions.** The operations raise clear exceptions, and the main loop decides how to report them.
+- **Floats are approximate.** Computers store decimals in binary, so some values are slightly off. We round for display. For exact money arithmetic, Python offers the `decimal` module.
+
+## Common Problems
+
+| Problem | Likely cause |
+| --- | --- |
+| `ModuleNotFoundError: No module named 'calculator'` in your test file | The test file is not in the same folder as `calculator.py`, or you are running it from another folder |
+| The program crashes with `could not convert string to float` | The `try` and `except` around `float()` is missing |
+| `python` is not recognized (Windows) | Try `py calculator.py`, or see the pip lesson for checking your Python installation |
+| Results such as `3.0000000000000004` appear | `format_number()` is not being used when printing |
+| The menu repeats forever without asking for numbers | A `continue` or the `choice not in OPERATIONS` check is misplaced |
+
+## Challenges
+
+1. **Square root:** add an operation that needs only one number. Think about how `main()` must change.
+2. **Remember the answer:** let the user type `ans` in place of a number to reuse the last result.
+3. **Save the history:** when the user quits, write the history to `history.txt` using the files lesson.
+4. **One-line input:** accept `12 + 8` typed on one line, using `split()`.
+5. **Exact decimals:** switch the calculation to `decimal.Decimal` so that `0.1 + 0.2` is exactly `0.3`.
+6. **Tests:** write a file of `assert` statements, such as `assert calculate("+", 2, 3) == 5`, that checks every operation.
+
+## Key Points
+
+- Give each job its own small function.
+- A dictionary of functions is a neat alternative to a long `if` chain.
+- Validate input in a loop with `try`, `except` and `continue`.
+- `try`, `except` and `else` separate success from failure cleanly.
+- Keep calculation logic free of `input()` and `print()` so it can be tested.
+- Use `if __name__ == "__main__":` for the entry point of a program.
