@@ -73,7 +73,7 @@ export const pythonNavigation: SidebarGroup[] = [
     items: [
       { label: "Calculator", href: "/python/calculator", slug: "calculator", contentFile: "1002-calculator"  },
       { label: "Number Guessing Game", href: "/python/number-guessing-game", slug: "number-guessing-game", contentFile: "1003-number-guessing-game"},
-      { label: "To-Do List", href: "/python/to-do-list", slug: "to-do-list", contentFile: "1004-to-do-list" },
+      { label: "To-Do List", href: "/python/to-do-list", slug: "to-do-list", contentFile: "1004-todo-list" },
     ],
   }/*,
   {
